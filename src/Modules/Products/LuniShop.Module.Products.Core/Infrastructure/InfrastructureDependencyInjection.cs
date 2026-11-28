@@ -19,7 +19,7 @@ public static class InfrastructureDependencyInjection
 
     public static IServiceCollection AddRepositories(this IServiceCollection services)
     {
-        services.AddTransient<IRepository<Product>, ProductRepository>();
+        services.AddTransient<IRepository<Product>, ProductRepository>(); // TODO: Might change it to Scoped
         services.AddTransient<IRepository<Category>, CategoryRepository>();
 
         return services;

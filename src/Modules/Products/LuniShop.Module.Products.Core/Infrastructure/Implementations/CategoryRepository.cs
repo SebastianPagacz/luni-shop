@@ -13,6 +13,10 @@ public class CategoryRepository : IRepository<Category>
     {
         _context = context;
     }
+    public async Task CommitAsync(CancellationToken ct = default)
+    {
+        await _context.SaveChangesAsync(ct);
+    }
     public void Add(Category item)
     {
         _context.Categories.Add(item);

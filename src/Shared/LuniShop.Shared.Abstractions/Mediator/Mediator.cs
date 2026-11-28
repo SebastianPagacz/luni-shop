@@ -1,7 +1,7 @@
 using System.Reflection;
+using Microsoft.Extensions.DependencyInjection;
 using LuniShop.Shared.Abstractions.Mediator.Commands;
 using LuniShop.Shared.Abstractions.Mediator.Queries;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace LuniShop.Shared.Abstractions.Mediator;
 
