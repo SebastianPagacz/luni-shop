@@ -13,6 +13,10 @@ public class ProductRepository : IRepository<Product>
     {
         _context = context;
     }
+    public async Task CommitAsync(CancellationToken ct = default)
+    {
+        await _context.SaveChangesAsync(ct);
+    }
     public void Add(Product item)
     {
         _context.Add(item); // Do I have to do it that way? I mean do I have to add "item" argument to the method?
