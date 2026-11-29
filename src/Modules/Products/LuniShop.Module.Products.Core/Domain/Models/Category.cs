@@ -12,6 +12,8 @@ public class Category
         Name = name;
     }
 
+    private Category() {}
+
     public static Result<Category> CreateCategory(string name)
     {
         if(string.IsNullOrWhiteSpace(name) || name.Length > 256)

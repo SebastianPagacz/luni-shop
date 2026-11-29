@@ -3,7 +3,16 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
     <PackageReference Include="Scalar.AspNetCore" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../Modules/Products/LuniShop.Module.Products.Core/LuniShop.Module.Products.Core.csproj" />
+    <ProjectReference Include="../../Shared/LuniShop.Shared.Abstractions/LuniShop.Shared.Abstractions.csproj" />
   </ItemGroup>
 
 </Project>

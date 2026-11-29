@@ -7,7 +7,7 @@ public class Product
 {
     public Guid Id { get; init; }
     public string Name { get; private set; } = string.Empty;
-    public Money Price { get; private set; }
+    public Money Price { get; private set; } = null!;
     public int Stock { get; private set; }
     // Relations
     public IReadOnlyCollection<Category> Categories => _categories.AsReadOnly();
@@ -19,6 +19,7 @@ public class Product
         Price = price;
         Stock = stock;
     }
+    private Product() {}
 
     public static Result<Product> CreateProduct(string name, Money price, int stock)
     {
