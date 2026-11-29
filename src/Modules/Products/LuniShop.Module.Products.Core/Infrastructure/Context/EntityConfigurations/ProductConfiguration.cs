@@ -16,15 +16,18 @@ public class ProductConfiguration : IEntityTypeConfiguration<Product>
             .HasMaxLength(256);
 
         builder
-            .Property(x => x.Price.Amount)
-            .HasPrecision(8,2);
-
-        builder
-            .Property(x => x.Price.Currency)
-            .HasMaxLength(3);
-
-        builder
             .HasMany(x => x.Categories)
             .WithMany();
+
+        builder.OwnsOne(x => x.Price, money =>
+        {
+            money
+                .Property(x => x.Amount)
+                .HasPrecision(8, 2);
+
+            money
+                .Property(x => x.Currency)
+                .HasMaxLength(3);
+        });
     }
 }

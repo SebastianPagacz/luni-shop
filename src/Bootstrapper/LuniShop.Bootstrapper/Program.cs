@@ -1,12 +1,25 @@
+using LuniShop.Module.Products.Core.Application;
+using LuniShop.Module.Products.Core.Infrastructure;
+using Microsoft.AspNetCore.Mvc.ApplicationParts;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();
+builder.Services.AddControllers().ConfigureApplicationPartManager(manager =>
+{
+    manager.ApplicationParts.Add(new AssemblyPart(typeof(InfrastructureDependencyInjection).Assembly)); // I need to understand exactly what it does and how it does what it does
+});
 
 builder.Services.AddHealthChecks();
+
+builder.Services.AddOpenApi();
+
+// Services registration
+var dbConnString = builder.Configuration.GetConnectionString("DbConnectionString") ?? "error";
+
+ApplicationDependencyInjection.AddMediator(builder.Services);
+InfrastructureDependencyInjection.AddDbContext(builder.Services, dbConnString);
+InfrastructureDependencyInjection.AddRepositories(builder.Services);
 
 var app = builder.Build();
 

@@ -2,7 +2,7 @@ using LuniShop.Shared.Abstractions.Results;
 
 namespace LuniShop.Module.Products.Core.Domain.Primitives;
 
-public record Money
+public sealed record Money
 {
     public decimal Amount { get; init; }
     public string Currency { get; init; } = string.Empty;
@@ -12,6 +12,7 @@ public record Money
         Amount = amount;
         Currency = currency;
     }
+    private Money() {}
 
     public static Result<Money> CreatePln(decimal amount)
     {

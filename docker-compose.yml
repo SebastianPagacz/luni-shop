@@ -1,6 +1,8 @@
 services:
   database:
     image: postgres:19-alpine
+    ports:
+      - "5432:5432"
     environment:
       - POSTGRES_PASSWORD=${DB_PASSWORD}
       - POSTGRES_USER=${DB_USER}
