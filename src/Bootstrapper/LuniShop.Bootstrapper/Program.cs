@@ -1,6 +1,7 @@
 using LuniShop.Module.Products.Core.Api.Controllers;
 using LuniShop.Module.Products.Core.Application;
 using LuniShop.Module.Products.Core.Infrastructure;
+using LuniShop.Shared.Abstractions;
 using Microsoft.AspNetCore.Mvc.ApplicationParts;
 using Scalar.AspNetCore;
 
@@ -21,6 +22,8 @@ var dbConnString = builder.Configuration.GetConnectionString("DbConnectionString
 ApplicationDependencyInjection.AddMediator(builder.Services);
 InfrastructureDependencyInjection.AddDbContext(builder.Services, dbConnString);
 InfrastructureDependencyInjection.AddRepositories(builder.Services);
+
+SharedAbstractionsDependencyInjection.RegisterSharedAbstractions(builder.Services);
 
 var app = builder.Build();
 
