@@ -5,4 +5,4 @@ using LuniShop.Shared.Abstractions.Results;
 
 namespace LuniShop.Module.Products.Core.Application.Products.Commands;
 
-internal sealed record CreateProductCommand(string Name, Money Price, int Stock) : ICommand<Result<Product>>;
+public sealed record CreateProductCommand(string Name, decimal Price, int Stock) : ICommand<Result<Product>>;

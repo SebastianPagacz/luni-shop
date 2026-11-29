@@ -6,10 +6,10 @@ using Microsoft.EntityFrameworkCore;
 
 namespace LuniShop.Module.Products.Core.Application.Products.Queries;
 
-internal sealed class GetProductsHandler : IQueryHandler<GetProductsQuery, PagedResult<Product>>
+public sealed class GetProductsHandler : IQueryHandler<GetProductsQuery, PagedResult<Product>>
 {
     private readonly AppDbContext _context;
-    internal GetProductsHandler(AppDbContext context)
+    public GetProductsHandler(AppDbContext context)
     {
         _context = context;
     }
