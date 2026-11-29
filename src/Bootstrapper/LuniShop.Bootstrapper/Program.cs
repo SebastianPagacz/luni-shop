@@ -1,3 +1,4 @@
+using LuniShop.Module.Products.Core.Api.Controllers;
 using LuniShop.Module.Products.Core.Application;
 using LuniShop.Module.Products.Core.Infrastructure;
 using Microsoft.AspNetCore.Mvc.ApplicationParts;
@@ -7,7 +8,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers().ConfigureApplicationPartManager(manager =>
 {
-    manager.ApplicationParts.Add(new AssemblyPart(typeof(InfrastructureDependencyInjection).Assembly)); // I need to understand exactly what it does and how it does what it does
+    manager.ApplicationParts.Add(new AssemblyPart(typeof(ProductsController).Assembly)); // I need to understand exactly what it does and how it does what it does
 });
 
 builder.Services.AddHealthChecks();
