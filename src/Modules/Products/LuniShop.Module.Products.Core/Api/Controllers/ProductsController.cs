@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using LuniShop.Module.Products.Core.Application.Products.Commands;
 using LuniShop.Shared.Abstractions.Mediator;
 using LuniShop.Module.Products.Core.Application.Products.Queries;
+using LuniShop.Module.Products.Core.Api.Requests;
 
 namespace LuniShop.Module.Products.Core.Api.Controllers
 {
@@ -44,10 +45,15 @@ namespace LuniShop.Module.Products.Core.Api.Controllers
             return Ok(await _mediator.SendAsync(request, ct));
         }
 
-        [HttpPatch]
-        public async Task<IActionResult> Patch(CancellationToken ct = default)
+        [HttpPatch("{id}")]
+        public async Task<IActionResult> Patch(Guid id, [FromBody] PatchProductRequest request, CancellationToken ct = default)
         {
-            throw new NotImplementedException();
+            var result = await _mediator.SendAsync(new PatchProductCommand(id, request.Name, request.Price, request.Stock), ct);
+
+            if (result.IsSuccess)
+                return Ok(result.Value);
+
+            return BadRequest(result.ErrorMessage);
         }
     }
 }
