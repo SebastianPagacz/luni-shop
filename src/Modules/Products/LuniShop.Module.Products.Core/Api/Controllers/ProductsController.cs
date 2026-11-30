@@ -28,15 +28,26 @@ namespace LuniShop.Module.Products.Core.Api.Controllers
         }
 
         [HttpGet("{id}")]
-        public async Task<IActionResult> GetById([FromQuery] Guid id, CancellationToken ct = default)
+        public async Task<IActionResult> GetById(Guid id, CancellationToken ct = default)
         {
-            throw new NotImplementedException();
+            var result = await _mediator.SendAsync(new GetProductByIdQuery(id), ct);
+
+            if (result.IsSuccess)
+                return Ok(result.Value);
+
+            return NotFound(result.ErrorMessage);
         }
 
         [HttpGet]
         public async Task<IActionResult> Get([FromQuery] GetProductsQuery request, CancellationToken ct = default)
         {
             return Ok(await _mediator.SendAsync(request, ct));
+        }
+
+        [HttpPatch]
+        public async Task<IActionResult> Patch(CancellationToken ct = default)
+        {
+            throw new NotImplementedException();
         }
     }
 }
