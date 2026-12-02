@@ -23,11 +23,9 @@ public class PatchProductHandler : ICommandHandler<PatchProductCommand, Result<P
         if (!string.IsNullOrWhiteSpace(command.Name) && command.Name.Length <= 256)
             existingProductResult.Value.SetName(command.Name);
 
-        if(command.Price.HasValue)
+        if(command.Price.HasValue && command.Price > 0)
         {
-            var newMoneyResult = Money.CreatePln((decimal)command.Price); // Tu potrzeba refacotra, co jezeli dodamy wiele walut? Co jezeli chcemy byc niezlaezni od currency?
-            if (newMoneyResult.IsSuccess)
-                existingProductResult.Value.SetPrice(newMoneyResult.Value);
+            existingProductResult.Value.SetPrice(command.Price);
         }
 
         if (command.Stock is not null && command.Stock >= 0)
