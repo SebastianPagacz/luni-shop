@@ -16,9 +16,10 @@ public sealed record Money
 
     public static Result<Money> CreatePln(decimal amount)
     {
-        if (amount <= 0)
+        var roundedAmount = Math.Round(amount, 2, MidpointRounding.AwayFromZero);
+        if (roundedAmount <= 0)
             return ResultFactory.Failure<Money>("Amount can't be 0 or below.");
 
-        return ResultFactory.Success(new Money(Math.Round(amount, 2, MidpointRounding.AwayFromZero), "PLN"));
+        return ResultFactory.Success(new Money(roundedAmount, "PLN"));
     }
 }
