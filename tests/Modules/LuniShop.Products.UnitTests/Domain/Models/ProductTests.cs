@@ -7,16 +7,14 @@ public class ProductTests
 {
     private const string _validName = "TestProduct";
     private const int _validStock = 10;
+    private const decimal _validMoney = 12.99m;
     private const string _nameErrorMessage = "Name can't be null, white space or exceed 256 characters.";
 
     [Fact]
     public void CreateProduct_ShouldReturnSuccessfulResult_WhenProvidingValidData()
     {
-        // Arrange
-        var validMoney = Money.CreatePln(100).Value!; // This is definetly not null
-
-        // Act
-        var product = Product.CreateProduct(_validName, validMoney, _validStock);
+        // Arrange & Act
+        var product = Product.CreateProduct(_validName, _validMoney, _validStock);
 
         // Assert
         Assert.True(product.IsSuccess);
@@ -37,11 +35,8 @@ public class ProductTests
     [MemberData(nameof(CreateProduct_ShouldReturnSuccessfulResult_WhenProvidingIn_validName_Data))]
     public void CreateProduct_ShouldReturnSuccessfulResult_WhenProvidingIn_validName(string? name)
     {
-        // Arrange
-        var validMoney = Money.CreatePln(100).Value!;
-
-        // Act
-        var product = Product.CreateProduct(name!, validMoney, _validStock);
+        // Arrange & Act
+        var product = Product.CreateProduct(name!, _validMoney, _validStock);
 
         // Assert
         Assert.False(product.IsSuccess);

@@ -16,12 +16,10 @@ public sealed class CreateProductHandler : ICommandHandler<CreateProductCommand,
 
     public async Task<Result<Product>> HandleAsync(CreateProductCommand command, CancellationToken ct)
     {
-        var plnPriceResult = Money.CreatePln(command.Price); // Potrzeba dto zeby utworzyc prawidlowo
+        if (command.Price <= 0)
+            return ResultFactory.Failure<Product>("Amount can't be 0 or below.");
 
-        if (!plnPriceResult.IsSuccess && plnPriceResult.ErrorMessage is not null)
-            return ResultFactory.Failure<Product>(plnPriceResult.ErrorMessage);
-
-        var productCreationResult = Product.CreateProduct(command.Name, plnPriceResult.Value!, command.Stock); // Jak handlowac to inaczej? Nie podoba mi sie ani "!" ani sprawdzenie przed tym if-em
+        var productCreationResult = Product.CreateProduct(command.Name, command.Price, command.Stock); // Jak handlowac to inaczej? Nie podoba mi sie ani "!" ani sprawdzenie przed tym if-em
 
         if (productCreationResult.IsSuccess)
         {

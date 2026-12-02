@@ -21,7 +21,7 @@ public class Product
     }
     private Product() {}
 
-    public static Result<Product> CreateProduct(string name, Money price, int stock)
+    public static Result<Product> CreateProduct(string name, decimal price, int stock)
     {
         if(string.IsNullOrWhiteSpace(name) || name.Length > 256)
             return ResultFactory.Failure<Product>("Name can't be null, white space or exceed 256 characters.");
@@ -29,7 +29,11 @@ public class Product
         if(stock < 0)
             return ResultFactory.Failure<Product>("Stock can't be below 0");
 
-        return ResultFactory.Success(new Product(name, price, stock));
+        var money = Money.CreatePln(price);
+        if (!money.IsSuccess)
+            return ResultFactory.Failure<Product>(money.ErrorMessage!);
+
+        return ResultFactory.Success(new Product(name, money.Value, stock));
     }
     public Result<Product> SetName(string newName)
     {
@@ -39,9 +43,12 @@ public class Product
         Name = newName;
         return ResultFactory.Success(this);
     }
-    public Result<Product> SetPrice(Money newPrice)
+    public Result<Product> SetPrice(decimal newPrice)
     {
-        Price = newPrice;
+        var money = Money.CreatePln(newPrice);
+        if (!money.IsSuccess)
+            return ResultFactory.Failure<Product>(money.ErrorMessage!);
+
         return ResultFactory.Success(this);
     }
     public Result<Product> SetStock(int newStock)
@@ -66,5 +73,10 @@ public class Product
         {
             AssignCategory(category);
         }
+    }
+
+    internal void SetPrice(decimal? price)
+    {
+        throw new NotImplementedException();
     }
 }
