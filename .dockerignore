@@ -1,0 +1,8 @@
+**/bin
+**/obj
+.github
+.gitignore
+.vscode
+Notes
+.git
+.env

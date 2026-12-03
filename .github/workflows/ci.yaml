@@ -1,0 +1,23 @@
+name: dotnet
+
+on:
+    pull_request:
+        branches: [ "main" ]
+
+jobs:
+    build:
+
+        runs-on: ubuntu-latest
+
+        steps:
+        - uses: action/checkout@4
+        - name: setup-dotnet
+          uses: action/setup-dotnet@4
+          with:
+            dotnet-version: 10.0
+        - name: restore-dependencies
+          run: dotnet restore
+        - name: build-application
+          run: dotnet build --no-restore
+        - name: test-application
+          run: dotnet test --no-build --verbosity normal
