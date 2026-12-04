@@ -10,9 +10,9 @@ jobs:
         runs-on: ubuntu-latest
 
         steps:
-        - uses: action/checkout@4
+        - uses: actions/checkout@4
         - name: setup-dotnet
-          uses: action/setup-dotnet@4
+          uses: actions/setup-dotnet@4
           with:
             dotnet-version: 10.0
         - name: restore-dependencies
