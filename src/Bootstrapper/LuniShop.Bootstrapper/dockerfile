@@ -1,0 +1,29 @@
+## potrzebuje obraz dla builda mojej aplikacji?
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+## Jak rozumiem jest to katalog do pracy w kontenerze?
+WORKDIR /App
+
+## Tutaj chcialbym skopiowac wszystkie potrzebne mi pliki, iwec kopiuje pliki kazdego projektu, natomiast wydaje mi sie ze sciezki sa bledne i pliki nie zostana skopiowane
+## skladania copy dziala nastepujaco ["zrodlo na hoscie", "cel w kontenerze"]
+## jezeli na koncu sciezki katalogu nie ma /, docker traktuje go jak plik
+COPY ["src/Bootstrapper/LuniShop.Bootstrapper/LuniShop.Bootstrapper.csproj", "src/Bootstrapper/LuniShop.Bootstrapper/"]
+COPY ["src/Modules/Products/LuniShop.Module.Products.Core/LuniShop.Module.Products.Core.csproj", "src/Modules/Products/LuniShop.Module.Products.Core/"]
+COPY ["src/Shared/LuniShop.Shared.Abstractions/LuniShop.Shared.Abstractions.csproj", "src/Shared/LuniShop.Shared.Abstractions/"]
+## Zostawiam ./ zeby zostaly skopiowane do /App
+COPY ["Directory.Build.props", "./"]
+COPY ["Directory.Packages.props", "./"]
+
+## swiadomie do restore dopisuje sicezke do projektu zeby poszedl tylko restore jego zaleznosci
+RUN dotnet restore ./src/Bootstrapper/LuniShop.Bootstrapper/LuniShop.Bootstrapper.csproj
+
+COPY . .
+
+## podaje sciezke z kontenera
+RUN dotnet publish ./src/Bootstrapper/LuniShop.Bootstrapper/LuniShop.Bootstrapper.csproj -o out
+
+FROM mcr.microsoft.com/dotnet/aspnet:10.0
+WORKDIR /App
+## co oznacza ta kropka na koniec? Rozumiem ze kopiuje zawartosc /App/out z build stage, na logike kropka oznacza ze kopiuje wszystko, czyli zbudowane artefakty
+COPY --from=build /App/out .
+EXPOSE 8080
+ENTRYPOINT [ "dotnet", "LuniShop.Bootstrapper.dll" ]
