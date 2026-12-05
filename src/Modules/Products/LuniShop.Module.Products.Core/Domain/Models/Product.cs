@@ -59,24 +59,12 @@ public class Product
         Stock = newStock;
         return ResultFactory.Success(this);
     }
-    public void AssignCategory(Category category)
-    {
-        if (_categories.Any(x => x.Id == category.Id))
-            return;
-
-        _categories.Add(category);
-    }
-
     public void AssignCategories(IList<Category> categories)
     {
         foreach(Category category in categories)
         {
-            AssignCategory(category);
+            if (!_categories.Any(x => x.Id == category.Id))
+                _categories.Add(category);
         }
-    }
-
-    internal void SetPrice(decimal? price)
-    {
-        throw new NotImplementedException();
     }
 }
