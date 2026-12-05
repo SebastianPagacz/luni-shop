@@ -1,5 +1,4 @@
 using LuniShop.Module.Products.Core.Domain.Models;
-using LuniShop.Module.Products.Core.Domain.Primitives;
 using LuniShop.Shared.Abstractions.Mediator.Commands;
 using LuniShop.Shared.Abstractions.Persistence;
 using LuniShop.Shared.Abstractions.Results;

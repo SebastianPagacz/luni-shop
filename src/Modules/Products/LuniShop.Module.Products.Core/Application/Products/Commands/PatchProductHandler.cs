@@ -25,7 +25,7 @@ public class PatchProductHandler : ICommandHandler<PatchProductCommand, Result<P
 
         if(command.Price.HasValue && command.Price > 0)
         {
-            existingProductResult.Value.SetPrice(command.Price);
+            existingProductResult.Value.SetPrice((decimal)command.Price);
         }
 
         if (command.Stock is not null && command.Stock >= 0)
