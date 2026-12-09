@@ -16,9 +16,9 @@ namespace LuniShop.Module.Products.Core.Api.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> Create(CreateCategoryCommand request)
+        public async Task<IActionResult> Create(CreateCategoryCommand request, CancellationToken ct)
         {
-            var result = await _mediator.SendAsync(request);
+            var result = await _mediator.SendAsync(request, ct);
 
             if (result.IsSuccess)
                 return CreatedAtAction(nameof(GetById), new { id = result.Value.Id }, result.Value);
@@ -27,17 +27,33 @@ namespace LuniShop.Module.Products.Core.Api.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> Get([FromQuery] GetCategoriesQuery request)
+        public async Task<IActionResult> Get([FromQuery] GetCategoriesQuery request, CancellationToken ct)
         {
-            var result = await _mediator.SendAsync(request);
+            var result = await _mediator.SendAsync(request, ct);
 
             return Ok(result);
         }
 
         [HttpGet("{id}")]
-        public async Task<IActionResult> GetById(Guid id)
+        public async Task<IActionResult> GetById(Guid id, CancellationToken ct)
         {
-            throw new NotImplementedException();
+            var result = await _mediator.SendAsync(new GetCategoryByIdQuery(id), ct);
+
+            if (result.IsSuccess)
+                return Ok(result.Value);
+
+            return NotFound(result.ErrorMessage);
+        }
+
+        [HttpPut]
+        public async Task<IActionResult> Put([FromBody] PutCategoryCommand request, CancellationToken ct)
+        {
+            var result = await _mediator.SendAsync(request, ct);
+
+            if (result.IsSuccess)
+                return Ok(result.Value); // This might be redesigned
+
+            return BadRequest(result.ErrorMessage);
         }
     }
 }
