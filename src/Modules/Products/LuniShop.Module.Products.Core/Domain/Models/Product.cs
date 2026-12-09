@@ -23,7 +23,9 @@ public class Product
 
     public static Result<Product> CreateProduct(string name, decimal price, int stock)
     {
-        if(string.IsNullOrWhiteSpace(name) || name.Length > 256)
+        var trimmedName = name.Trim();
+
+        if(string.IsNullOrWhiteSpace(trimmedName) || trimmedName.Length > 256)
             return ResultFactory.Failure<Product>("Name can't be null, white space or exceed 256 characters.");
 
         if(stock < 0)
@@ -33,14 +35,16 @@ public class Product
         if (!money.IsSuccess)
             return ResultFactory.Failure<Product>(money.ErrorMessage!);
 
-        return ResultFactory.Success(new Product(name, money.Value, stock));
+        return ResultFactory.Success(new Product(trimmedName, money.Value, stock));
     }
     public Result<Product> SetName(string newName)
     {
-        if(string.IsNullOrWhiteSpace(newName) || newName.Length > 256)
+        var trimmedName = newName.Trim();
+
+        if(string.IsNullOrWhiteSpace(trimmedName) || trimmedName.Length > 256)
             return ResultFactory.Failure<Product>("Name can't be null, white space or exceed 256 characters.");
 
-        Name = newName;
+        Name = trimmedName;
         return ResultFactory.Success(this);
     }
     public Result<Product> SetPrice(decimal newPrice)
