@@ -1,3 +1,4 @@
+using LuniShop.Module.Products.Core.Application.Services;
 using LuniShop.Module.Products.Core.Domain.Models;
 using LuniShop.Module.Products.Core.Infrastructure.Context;
 using LuniShop.Shared.Abstractions.Mediator.Queries;
@@ -8,22 +9,14 @@ namespace LuniShop.Module.Products.Core.Application.Categories.Queries;
 
 public class GetCategoryByIdHandler : IQueryHandler<GetCategoryByIdQuery, Result<Category>>
 {
-    private readonly AppDbContext _context;
-    public GetCategoryByIdHandler(AppDbContext context)
+    private readonly ICategoryQueryService _queryService;
+    public GetCategoryByIdHandler(ICategoryQueryService queryService)
     {
-        _context = context;
+        _queryService = queryService;
     }
 
     public async Task<Result<Category>> HandleAsync(GetCategoryByIdQuery query, CancellationToken ct = default)
     {
-        var category = await _context
-            .Categories
-            .AsNoTracking()
-            .SingleOrDefaultAsync(x => x.Id == query.Id, ct);
-
-        if (category is null)
-            return ResultFactory.Failure<Category>($"Category with Id: {query.Id} was not found.");
-
-        return ResultFactory.Success(category);
+        return await _queryService.GetNonTrackingCategoryByIdAsync(query.Id, ct);
     }
 }
