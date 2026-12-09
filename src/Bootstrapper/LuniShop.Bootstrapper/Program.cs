@@ -20,8 +20,10 @@ builder.Services.AddOpenApi();
 var dbConnString = builder.Configuration.GetConnectionString("DbConnectionString") ?? "error";
 
 ApplicationDependencyInjection.AddMediator(builder.Services);
+
 InfrastructureDependencyInjection.AddDbContext(builder.Services, dbConnString);
 InfrastructureDependencyInjection.AddRepositories(builder.Services);
+InfrastructureDependencyInjection.AddQueryServices(builder.Services);
 
 SharedAbstractionsDependencyInjection.RegisterSharedAbstractions(builder.Services);
 

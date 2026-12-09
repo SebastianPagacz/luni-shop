@@ -1,6 +1,8 @@
+using LuniShop.Module.Products.Core.Application.Services;
 using LuniShop.Module.Products.Core.Domain.Models;
 using LuniShop.Module.Products.Core.Infrastructure.Context;
 using LuniShop.Module.Products.Core.Infrastructure.Implementations;
+using LuniShop.Module.Products.Core.Infrastructure.Implementations.QueryServices;
 using LuniShop.Shared.Abstractions.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -21,6 +23,14 @@ public static class InfrastructureDependencyInjection
     {
         services.AddTransient<IRepository<Product>, ProductRepository>(); // TODO: Might change it to Scoped
         services.AddTransient<IRepository<Category>, CategoryRepository>();
+
+        return services;
+    }
+
+    public static IServiceCollection AddQueryServices(this IServiceCollection services)
+    {
+        services.AddTransient<IProductQueryService, ProductQueryService>();
+        services.AddTransient<ICategoryQueryService, CategoryQueryService>();
 
         return services;
     }

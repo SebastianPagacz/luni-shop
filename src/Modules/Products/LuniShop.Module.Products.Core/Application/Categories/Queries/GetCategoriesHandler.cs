@@ -1,32 +1,22 @@
+using LuniShop.Module.Products.Core.Application.Services;
 using LuniShop.Module.Products.Core.Domain.Models;
-using LuniShop.Module.Products.Core.Infrastructure.Context;
 using LuniShop.Shared.Abstractions.Mediator.Queries;
 using LuniShop.Shared.Abstractions.Results;
-using Microsoft.EntityFrameworkCore;
 
 namespace LuniShop.Module.Products.Core.Application.Categories.Queries;
 
 public class GetCategoriesHandler : IQueryHandler<GetCategoriesQuery, PagedResult<Category>>
 {
-    private readonly AppDbContext _context;
-    public GetCategoriesHandler(AppDbContext context)
+    private readonly ICategoryQueryService _queryService;
+    public GetCategoriesHandler(ICategoryQueryService queryService)
     {
-        _context = context;
+        _queryService = queryService;
     }
     public async Task<PagedResult<Category>> HandleAsync(GetCategoriesQuery query, CancellationToken ct = default)
     {
-        var categories = await _context
-            .Categories
-            .AsNoTracking()
-            .Skip((query.CurrentPage - 1) * query.PageSize)
-            .Take(query.PageSize)
-            .ToListAsync(ct);
-
-        var totalCount = await _context
-            .Categories
-            .AsNoTracking()
-            .CountAsync(ct);
-
-        return PagedResultFactory.Create(categories, query.PageSize, query.CurrentPage, totalCount);
+        if (query.PageSize <= 0 || query.CurrentPage <= 0)
+            return PagedResultFactory.Create(Array.Empty<Category>(), 0, 0, 0);
+            
+        return await _queryService.GetNonTrackingCategoriesAsync(query.PageSize, query.CurrentPage, ct);
     }
 }
