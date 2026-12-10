@@ -4,4 +4,4 @@ using LuniShop.Shared.Abstractions.Results;
 
 namespace LuniShop.Module.Products.Core.Application.Categories.Queries;
 
-public record GetCategoriesQuery(int PageSize, int CurrentPage) : IQuery<PagedResult<Category>>;
+public record GetCategoriesQuery(int PageSize, int CurrentPage, string? SortOrder) : IQuery<PagedResult<Category>>;

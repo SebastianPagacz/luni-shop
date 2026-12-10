@@ -4,4 +4,4 @@ using LuniShop.Shared.Abstractions.Results;
 
 namespace LuniShop.Module.Products.Core.Application.Products.Queries;
 
-public sealed record GetProductsQuery(int PageSize, int CurrentPage) : IQuery<PagedResult<Product>>; // Musze przemyslec czy to moze zostac public czy jednka internal?
+public sealed record GetProductsQuery(int PageSize, int CurrentPage, string? SortColumn, string? SortOrder) : IQuery<PagedResult<Product>>; // Musze przemyslec czy to moze zostac public czy jednka internal?
