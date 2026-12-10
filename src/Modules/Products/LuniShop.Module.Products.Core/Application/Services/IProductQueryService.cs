@@ -5,6 +5,6 @@ namespace LuniShop.Module.Products.Core.Application.Services;
 
 public interface IProductQueryService
 {
-    Task<PagedResult<Product>> GetNonTrackingProductsAsync(int pageSize, int currentPage, CancellationToken ct = default);
+    Task<PagedResult<Product>> GetNonTrackingProductsAsync(int pageSize, int currentPage, string? sortColumn, string? sortOrder, CancellationToken ct = default);
     Task<Result<Product>> GetNonTrackingProductByIdAsync(Guid id, CancellationToken ct = default);
 }

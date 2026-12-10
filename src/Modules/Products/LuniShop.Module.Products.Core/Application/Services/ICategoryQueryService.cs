@@ -5,6 +5,6 @@ namespace LuniShop.Module.Products.Core.Application.Services;
 
 public interface ICategoryQueryService
 {
-    Task<PagedResult<Category>> GetNonTrackingCategoriesAsync(int pageSize, int currentPage, CancellationToken ct = default);
+    Task<PagedResult<Category>> GetNonTrackingCategoriesAsync(int pageSize, int currentPage, string?sortOrder, CancellationToken ct = default);
     Task<Result<Category>> GetNonTrackingCategoryByIdAsync(Guid id, CancellationToken ct = default);
 }
