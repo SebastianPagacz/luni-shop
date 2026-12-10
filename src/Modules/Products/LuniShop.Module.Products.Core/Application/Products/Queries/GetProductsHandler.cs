@@ -17,6 +17,6 @@ public sealed class GetProductsHandler : IQueryHandler<GetProductsQuery, PagedRe
         if (query.CurrentPage < 1 || query.PageSize < 1)
             return PagedResultFactory.Create(Array.Empty<Product>(), 0, 0, 0);
 
-        return await _queryService.GetNonTrackingProductsAsync(query.PageSize, query.CurrentPage, ct);
+        return await _queryService.GetNonTrackingProductsAsync(query.PageSize, query.CurrentPage, query.SortColumn, query.SortOrder, ct);
     }
 }

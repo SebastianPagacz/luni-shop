@@ -1,9 +1,7 @@
 using LuniShop.Module.Products.Core.Application.Services;
 using LuniShop.Module.Products.Core.Domain.Models;
-using LuniShop.Module.Products.Core.Infrastructure.Context;
 using LuniShop.Shared.Abstractions.Mediator.Queries;
 using LuniShop.Shared.Abstractions.Results;
-using Microsoft.EntityFrameworkCore;
 
 namespace LuniShop.Module.Products.Core.Application.Categories.Queries;
 
