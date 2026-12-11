@@ -61,6 +61,7 @@ public class ProductQueryService : IProductQueryService
         var materializedProducts = await products
             .Skip((currentPage - 1) * pageSize)
             .Take(pageSize)
+            .Include(x => x.Categories)
             .ToListAsync(ct);
 
         var totalProductsCount = await _context

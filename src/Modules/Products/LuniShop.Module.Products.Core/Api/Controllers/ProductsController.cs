@@ -48,7 +48,7 @@ namespace LuniShop.Module.Products.Core.Api.Controllers
         [HttpPatch("{id}")]
         public async Task<IActionResult> Patch(Guid id, [FromBody] PatchProductRequest request, CancellationToken ct = default)
         {
-            var result = await _mediator.SendAsync(new PatchProductCommand(id, request.Name, request.Price, request.Stock), ct);
+            var result = await _mediator.SendAsync(new PatchProductCommand(id, request.Name, request.Price, request.Stock, request.CategoryIds), ct);
 
             if (result.IsSuccess)
                 return Ok(result.Value);

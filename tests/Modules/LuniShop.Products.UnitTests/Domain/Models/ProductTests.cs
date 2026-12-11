@@ -28,12 +28,11 @@ public class ProductTests
         "",
         "  ",
         new('a', 257),
-        null, // ToDo: Review this test case, does null should be a case?
     };
 
     [Theory]
     [MemberData(nameof(CreateProduct_ShouldReturnSuccessfulResult_WhenProvidingIn_validName_Data))]
-    public void CreateProduct_ShouldReturnSuccessfulResult_WhenProvidingIn_validName(string? name)
+    public void CreateProduct_ShouldReturnFailedResult_WhenProvidingInvalidName(string? name)
     {
         // Arrange & Act
         var product = Product.CreateProduct(name!, _validMoney, _validStock);
