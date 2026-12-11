@@ -9,9 +9,14 @@ public class Product
     public string Name { get; private set; } = string.Empty;
     public Money Price { get; private set; } = null!;
     public int Stock { get; private set; }
+    public DateTimeOffset CreatedAt { get; private init; } = DateTimeOffset.UtcNow;
+    public DateTimeOffset UpdatedAt { get; private set; } = DateTimeOffset.UtcNow;
     // Relations
     public IReadOnlyCollection<Category> Categories => _categories.AsReadOnly();
     private readonly List<Category> _categories = new List<Category>();
+
+    private const string _invalidNameMessage = "Name can't be null, white space or exceed 256 characters.";
+    private const string _invalidStockMessage = "Stock can't be below 0";
 
     private Product(string name, Money price, int stock)
     {
@@ -26,10 +31,10 @@ public class Product
         var trimmedName = name.Trim();
 
         if(string.IsNullOrWhiteSpace(trimmedName) || trimmedName.Length > 256)
-            return ResultFactory.Failure<Product>("Name can't be null, white space or exceed 256 characters.");
+            return ResultFactory.Failure<Product>(_invalidNameMessage);
 
         if(stock < 0)
-            return ResultFactory.Failure<Product>("Stock can't be below 0");
+            return ResultFactory.Failure<Product>(_invalidStockMessage);
 
         var money = Money.CreatePln(price);
         if (!money.IsSuccess)
@@ -42,9 +47,10 @@ public class Product
         var trimmedName = newName.Trim();
 
         if(string.IsNullOrWhiteSpace(trimmedName) || trimmedName.Length > 256)
-            return ResultFactory.Failure<Product>("Name can't be null, white space or exceed 256 characters.");
+            return ResultFactory.Failure<Product>(_invalidNameMessage);
 
         Name = trimmedName;
+        Update();
         return ResultFactory.Success(this);
     }
     public Result<Product> SetPrice(decimal newPrice)
@@ -53,14 +59,31 @@ public class Product
         if (!money.IsSuccess)
             return ResultFactory.Failure<Product>(money.ErrorMessage!);
 
+        Update();
         return ResultFactory.Success(this);
     }
     public Result<Product> SetStock(int newStock)
     {
         if(newStock < 0)
-            return ResultFactory.Failure<Product>("Stock can't be below 0");
+            return ResultFactory.Failure<Product>(_invalidStockMessage);
 
         Stock = newStock;
+        return ResultFactory.Success(this);
+    }
+    public Result<Product> IncreaseStock(int toIncrease)
+    {
+        if (toIncrease <= 0)
+            return ResultFactory.Failure<Product>("Can't increase by a non positive number.");
+
+        Stock += toIncrease;
+        return ResultFactory.Success(this);
+    }
+    public Result<Product> DecreaseStock(int toDecrease)
+    {
+        if (toDecrease <= 0)
+            return ResultFactory.Failure<Product>("Can't decrease by a non positive number.");
+
+        Stock -= toDecrease;
         return ResultFactory.Success(this);
     }
     public void AssignCategories(IList<Category> categories)
@@ -70,5 +93,11 @@ public class Product
             if (!_categories.Any(x => x.Id == category.Id))
                 _categories.Add(category);
         }
+        Update();
+    }
+
+    private void Update()
+    {
+        UpdatedAt = DateTimeOffset.UtcNow;
     }
 }
