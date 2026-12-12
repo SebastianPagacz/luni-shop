@@ -1,6 +1,5 @@
 using LuniShop.Module.Products.Core.Application.Services;
 using LuniShop.Module.Products.Core.Domain.Models;
-using LuniShop.Module.Products.Core.Domain.Primitives;
 using LuniShop.Shared.Abstractions.Mediator.Commands;
 using LuniShop.Shared.Abstractions.Persistence;
 using LuniShop.Shared.Abstractions.Results;
@@ -36,8 +35,8 @@ public class PatchProductHandler : ICommandHandler<PatchProductCommand, Result<P
 
         if (command.CategoryIds is not null)
         {
-            var categories = new List<Category>(); // I just wanna see if it works with non tracking (probably not)
-            foreach(var categoryId in command.CategoryIds) // placeholder for now, does not make sense to make N db calls
+            var categories = new List<Category>();
+            foreach(var categoryId in command.CategoryIds) // TODO: placeholder for now, does not make sense to make N db calls
             {
                 var existingCategoryResult = await _queryService.GetNonTrackingCategoryByIdAsync(categoryId, ct);
 

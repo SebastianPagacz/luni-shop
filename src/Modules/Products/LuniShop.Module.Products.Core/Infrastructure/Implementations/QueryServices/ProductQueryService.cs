@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Linq.Expressions;
+using System.Security.Cryptography.X509Certificates;
 using LuniShop.Module.Products.Core.Application.Services;
 using LuniShop.Module.Products.Core.Domain.Models;
 using LuniShop.Module.Products.Core.Infrastructure.Context;
@@ -33,6 +34,7 @@ public class ProductQueryService : IProductQueryService
     int currentPage,
     string? sortColumn,
     string? sortOrder,
+    IList<Guid>? categoriesIds,
     CancellationToken ct = default)
     {
         var products = _context
@@ -58,9 +60,30 @@ public class ProductQueryService : IProductQueryService
             products = products.OrderBy(orderByKey);
         }
 
+        if (categoriesIds is not null && categoriesIds.Any())
+        {
+            var categories = await _context
+                .Categories
+                .AsNoTracking()
+                .Where(x => categoriesIds.Contains(x.Id))
+                .ToListAsync(ct);
+
+            // TODO: poinformowac usera o braku istniejacych id jezeli wszystkie poda bledne
+            IQueryable<Product> productsFilter = products;
+
+            foreach(var category in categories)
+            {
+                productsFilter = products.Where(x => x.Categories.Contains(category)); // Juz jest poprawione - obecnie wyciaga produkty, ktore spelniaja jeden z warunkow a nie oba
+            }
+
+            products = productsFilter;
+        }
+
+        var validatedPageSize = pageSize > 100 ? pageSize = 100 : pageSize;
+
         var materializedProducts = await products
-            .Skip((currentPage - 1) * pageSize)
-            .Take(pageSize)
+            .Skip((currentPage - 1) * validatedPageSize)
+            .Take(validatedPageSize)
             .Include(x => x.Categories)
             .ToListAsync(ct);
 
