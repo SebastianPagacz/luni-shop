@@ -87,13 +87,19 @@ public class Product
         Stock -= toDecrease;
         return ResultFactory.Success(this);
     }
-    public void AssignCategories(IList<Category> categories)
+    public void AssignCategories(IList<Category> categories) // Potencjalne miejsce na refaktor jak na dole, na razie mi odpowiada taka konstrukcja. Na logike informacja przy dodawaniu nie jest az tak wazna jak przy odejmowaniu
     {
         foreach(Category category in categories)
         {
             if (!_categories.Any(x => x.Id == category.Id))
                 _categories.Add(category);
         }
+
+        Update();
+    }
+    internal void ClearCategories()
+    {
+        _categories.Clear();
         Update();
     }
 

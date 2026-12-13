@@ -42,6 +42,7 @@ public class ProductRepository : IRepository<Product>
     {
         var product = await _context
             .Products
+            .Include(x => x.Categories)
             .FirstOrDefaultAsync(x => x.Id == id, ct);
 
         if (product is not null)
