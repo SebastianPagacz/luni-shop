@@ -1,7 +1,7 @@
 using LuniShop.Module.Products.Core.Domain.Models;
+using LuniShop.Module.Products.Core.Domain.Repository;
 using LuniShop.Module.Products.Core.Infrastructure.Context;
 using LuniShop.Shared.Abstractions.Mediator.Commands;
-using LuniShop.Shared.Abstractions.Persistence;
 using LuniShop.Shared.Abstractions.Results;
 using Microsoft.EntityFrameworkCore;
 
@@ -9,9 +9,9 @@ namespace LuniShop.Module.Products.Core.Application.Categories.Commands;
 
 public class CreateCategoryHandler : ICommandHandler<CreateCategoryCommand, Result<Category>>
 {
-    private readonly IRepository<Category> _repository;
+    private readonly ICategoryRepository _repository;
     private readonly AppDbContext _context;
-    public CreateCategoryHandler(IRepository<Category> repository, AppDbContext context)
+    public CreateCategoryHandler(ICategoryRepository repository, AppDbContext context)
     {
         _repository = repository;
         _context = context;

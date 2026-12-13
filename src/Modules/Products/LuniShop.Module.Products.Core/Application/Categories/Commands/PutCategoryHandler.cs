@@ -1,14 +1,14 @@
 using LuniShop.Module.Products.Core.Domain.Models;
+using LuniShop.Module.Products.Core.Domain.Repository;
 using LuniShop.Shared.Abstractions.Mediator.Commands;
-using LuniShop.Shared.Abstractions.Persistence;
 using LuniShop.Shared.Abstractions.Results;
 
 namespace LuniShop.Module.Products.Core.Application.Categories.Commands;
 
 public class PutCategoryHandler : ICommandHandler<PutCategoryCommand, Result<Category>>
 {
-    private readonly IRepository<Category> _repository;
-    public PutCategoryHandler(IRepository<Category> repository)
+    private readonly ICategoryRepository _repository;
+    public PutCategoryHandler(ICategoryRepository repository)
     {
         _repository = repository;
     }
