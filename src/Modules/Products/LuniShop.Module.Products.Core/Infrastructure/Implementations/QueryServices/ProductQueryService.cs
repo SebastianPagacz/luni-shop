@@ -62,7 +62,7 @@ public class ProductQueryService : IProductQueryService
             products = products.OrderBy(orderByKey);
         }
 
-        if (categoriesIds is not null && categoriesIds.Any())
+        if (categoriesIds is not null && categoriesIds.Count > 0)
         {
             var categories = await _context
                 .Categories
