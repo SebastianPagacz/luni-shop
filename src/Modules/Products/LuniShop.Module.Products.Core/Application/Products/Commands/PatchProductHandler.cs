@@ -9,11 +9,11 @@ namespace LuniShop.Module.Products.Core.Application.Products.Commands;
 public class PatchProductHandler : ICommandHandler<PatchProductCommand, Result<Product>>
 {
     private readonly IRepository<Product> _productRepository;
-    private readonly ICategoryQueryService _queryService;
-    public PatchProductHandler(IRepository<Product> productRepository, ICategoryQueryService queryService)
+    private readonly ICategoryQueryService _categoryQueryService;
+    public PatchProductHandler(IRepository<Product> productRepository, ICategoryQueryService categoryQueryService)
     {
         _productRepository = productRepository;
-        _queryService = queryService;
+        _categoryQueryService = categoryQueryService;
     }
     public async Task<Result<Product>> HandleAsync(PatchProductCommand command, CancellationToken ct = default)
     {
@@ -35,16 +35,11 @@ public class PatchProductHandler : ICommandHandler<PatchProductCommand, Result<P
 
         if (command.CategoryIds is not null)
         {
-            var categories = new List<Category>();
-            foreach(var categoryId in command.CategoryIds) // TODO: placeholder for now, does not make sense to make N db calls
-            {
-                var existingCategoryResult = await _queryService.GetNonTrackingCategoryByIdAsync(categoryId, ct);
+            var pageSize = command.CategoryIds.Count;
 
-                if (existingCategoryResult.IsSuccess)
-                    categories.Add(existingCategoryResult.Value);
-            }
+            var categories = await _categoryQueryService.GetNonTrackingCategoriesAsync(pageSize, 1, null, command.CategoryIds, ct);
 
-            existingProductResult.Value.AssignCategories(categories);
+            existingProductResult.Value.AssignCategories(categories.Values);
         }
 
         await _productRepository.CommitAsync(ct);
