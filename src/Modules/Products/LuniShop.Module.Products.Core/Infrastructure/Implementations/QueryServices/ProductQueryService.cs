@@ -79,16 +79,15 @@ public class ProductQueryService : IProductQueryService
 
         var validatedPageSize = pageSize > 100 ? 100 : pageSize;
 
+        var totalProductsCount = await products
+            .AsNoTracking()
+            .CountAsync(ct);
+
         var materializedProducts = await products
             .Skip((currentPage - 1) * validatedPageSize)
             .Take(validatedPageSize)
             .Include(x => x.Categories)
             .ToListAsync(ct);
-
-        var totalProductsCount = await _context
-            .Products
-            .AsNoTracking()
-            .CountAsync(ct);
 
         return PagedResultFactory.Create(materializedProducts, validatedPageSize, currentPage, totalProductsCount);
     }

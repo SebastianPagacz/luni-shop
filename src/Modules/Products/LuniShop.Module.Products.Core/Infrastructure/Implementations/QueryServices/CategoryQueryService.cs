@@ -42,15 +42,14 @@ public class CategoryQueryService : ICategoryQueryService
 
         var validatedPageSize = pageSize > 100 ? 100 : pageSize;
 
+        var totalCount = await categories
+            .AsNoTracking()
+            .CountAsync(ct);
+
         var materializedCategories = await categories
             .Skip((currentPage - 1) * validatedPageSize)
             .Take(validatedPageSize)
             .ToListAsync(ct);
-
-        var totalCount = await _context
-            .Categories
-            .AsNoTracking()
-            .CountAsync(ct);
 
         return PagedResultFactory.Create(materializedCategories, validatedPageSize, currentPage, totalCount);
     }
