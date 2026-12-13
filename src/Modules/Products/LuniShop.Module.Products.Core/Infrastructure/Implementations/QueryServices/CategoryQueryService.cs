@@ -35,7 +35,7 @@ public class CategoryQueryService : ICategoryQueryService
             categories = categories.OrderBy(x => x.Name);
         }
 
-        if (categoriesIds is not null && categoriesIds.Any())
+        if (categoriesIds is not null && categoriesIds.Count > 0) // Better performance than Any()
         {
             categories = categories.Where(category => categoriesIds.Any(id => id == category.Id));
         }
