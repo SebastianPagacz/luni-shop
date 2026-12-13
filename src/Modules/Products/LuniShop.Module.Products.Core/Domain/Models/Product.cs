@@ -55,10 +55,11 @@ public class Product
     }
     public Result<Product> SetPrice(decimal newPrice)
     {
-        var money = Money.CreatePln(newPrice);
-        if (!money.IsSuccess)
-            return ResultFactory.Failure<Product>(money.ErrorMessage!);
+        var newMoneyResult = Money.CreatePln(newPrice);
+        if (!newMoneyResult.IsSuccess)
+            return ResultFactory.Failure<Product>(newMoneyResult.ErrorMessage!);
 
+        Price = newMoneyResult.Value;
         Update();
         return ResultFactory.Success(this);
     }

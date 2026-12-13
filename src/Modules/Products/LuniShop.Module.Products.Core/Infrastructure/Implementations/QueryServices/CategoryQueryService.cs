@@ -19,6 +19,7 @@ public class CategoryQueryService : ICategoryQueryService
         int pageSize,
         int currentPage,
         string? sortOrder,
+        IList<Guid>? categoriesIds,
         CancellationToken ct = default)
     {
         var categories = _context
@@ -34,9 +35,16 @@ public class CategoryQueryService : ICategoryQueryService
             categories = categories.OrderBy(x => x.Name);
         }
 
+        if (categoriesIds is not null && categoriesIds.Any())
+        {
+            categories = categories.Where(category => categoriesIds.Any(id => id == category.Id));
+        }
+
+        var validatedPageSize = pageSize > 100 ? 100 : pageSize;
+
         var materializedCategories = await categories
-            .Skip((currentPage - 1) * pageSize)
-            .Take(pageSize)
+            .Skip((currentPage - 1) * validatedPageSize)
+            .Take(validatedPageSize)
             .ToListAsync(ct);
 
         var totalCount = await _context
@@ -44,7 +52,7 @@ public class CategoryQueryService : ICategoryQueryService
             .AsNoTracking()
             .CountAsync(ct);
 
-        return PagedResultFactory.Create(materializedCategories, pageSize, currentPage, totalCount);
+        return PagedResultFactory.Create(materializedCategories, validatedPageSize, currentPage, totalCount);
     }
 
     public async Task<Result<Category>> GetNonTrackingCategoryByIdAsync(Guid id, CancellationToken ct = default)

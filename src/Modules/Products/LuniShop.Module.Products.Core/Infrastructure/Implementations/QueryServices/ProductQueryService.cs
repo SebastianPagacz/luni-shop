@@ -1,20 +1,22 @@
 using System.Globalization;
 using System.Linq.Expressions;
-using System.Security.Cryptography.X509Certificates;
 using LuniShop.Module.Products.Core.Application.Services;
 using LuniShop.Module.Products.Core.Domain.Models;
 using LuniShop.Module.Products.Core.Infrastructure.Context;
 using LuniShop.Shared.Abstractions.Results;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
 namespace LuniShop.Module.Products.Core.Infrastructure.Implementations.QueryServices;
 
 public class ProductQueryService : IProductQueryService
 {
     private readonly AppDbContext _context;
-    public ProductQueryService(AppDbContext context)
+    private readonly ILogger<ProductQueryService> _logger;
+    public ProductQueryService(AppDbContext context, ILogger<ProductQueryService> logger)
     {
         _context = context;
+        _logger = logger;
     }
     public async Task<Result<Product>> GetNonTrackingProductByIdAsync(Guid id, CancellationToken ct = default)
     {
@@ -69,17 +71,13 @@ public class ProductQueryService : IProductQueryService
                 .ToListAsync(ct);
 
             // TODO: poinformowac usera o braku istniejacych id jezeli wszystkie poda bledne
-            IQueryable<Product> productsFilter = products;
 
-            foreach(var category in categories)
-            {
-                productsFilter = products.Where(x => x.Categories.Contains(category)); // Juz jest poprawione - obecnie wyciaga produkty, ktore spelniaja jeden z warunkow a nie oba
-            }
-
-            products = productsFilter;
+            products = products
+                .Where(product => product
+                    .Categories.Any(category => categoriesIds.Contains(category.Id)));
         }
 
-        var validatedPageSize = pageSize > 100 ? pageSize = 100 : pageSize;
+        var validatedPageSize = pageSize > 100 ? 100 : pageSize;
 
         var materializedProducts = await products
             .Skip((currentPage - 1) * validatedPageSize)
@@ -92,6 +90,6 @@ public class ProductQueryService : IProductQueryService
             .AsNoTracking()
             .CountAsync(ct);
 
-        return PagedResultFactory.Create(materializedProducts, pageSize, currentPage, totalProductsCount);
+        return PagedResultFactory.Create(materializedProducts, validatedPageSize, currentPage, totalProductsCount);
     }
 }
