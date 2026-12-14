@@ -2,9 +2,6 @@ using Microsoft.Extensions.DependencyInjection;
 using LuniShop.Module.Products.Core.Application.Products.Commands;
 using LuniShop.Shared.Abstractions.Mediator.Commands;
 using LuniShop.Shared.Abstractions.Mediator.Queries;
-using LuniShop.Module.Products.Core.Domain.Models;
-using LuniShop.Shared.Abstractions.Results;
-using LuniShop.Module.Products.Core.Application.Products.Queries;
 
 namespace LuniShop.Module.Products.Core.Application;
 
@@ -27,7 +24,7 @@ public static class ApplicationDependencyInjection
                     .AsImplementedInterfaces()
                     .WithScopedLifetime());
 
-        // Zostawiam FMI - dzieki scrutorowi rejestracja przebiega automatycznie wedlug assembly. 
+        // Zostawiam FMI - dzieki scrutorowi rejestracja przebiega automatycznie wedlug assembly.
         // // services.AddScoped<ICommandHandler<CreateProductCommand, Result<Product>>, CreateProductHandler>();
         // services.AddScoped<IQueryHandler<GetProductsQuery, PagedResult<Product>>, GetProductsHandler>();
 

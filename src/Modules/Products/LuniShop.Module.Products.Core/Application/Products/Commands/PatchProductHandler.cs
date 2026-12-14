@@ -1,4 +1,3 @@
-using LuniShop.Module.Products.Core.Application.Services;
 using LuniShop.Module.Products.Core.Domain.Models;
 using LuniShop.Module.Products.Core.Domain.Repository;
 using LuniShop.Shared.Abstractions.Mediator.Commands;
@@ -36,7 +35,7 @@ public class PatchProductHandler : ICommandHandler<PatchProductCommand, Result<P
 
         if (command.CategoryIds is not null)
         {
-            existingProductResult.Value.ClearCategories(); // kategorie, ktore wyciagnalem juz z produktem sa faktycznie czyszczone 
+            existingProductResult.Value.ClearCategories(); // kategorie, ktore wyciagnalem juz z produktem sa faktycznie czyszczone
 
             var pageSize = command.CategoryIds.Count;
             var categoriesResult = await _categoryRepository.GetCategoriesByIds(pageSize, 1, command.CategoryIds, ct);
