@@ -3,6 +3,7 @@
     <ProjectReference Include="../../../Shared/LuniShop.Shared.Abstractions/LuniShop.Shared.Abstractions.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
     <PackageReference Include="Microsoft.AspNetCore.Http" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc" />
     <PackageReference Include="Microsoft.AspNetCore.WebUtilities" />

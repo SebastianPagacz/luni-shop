@@ -23,7 +23,7 @@ namespace LuniShop.Module.Products.Core.Api.Controllers
             if (result.IsSuccess)
                 return CreatedAtAction(nameof(GetById), new { id = result.Value.Id }, result.Value);
 
-            return BadRequest(result.ErrorMessage);
+            return BadRequest(new {result.ErrorMessage});
         }
 
         [HttpGet]
@@ -42,7 +42,7 @@ namespace LuniShop.Module.Products.Core.Api.Controllers
             if (result.IsSuccess)
                 return Ok(result.Value);
 
-            return NotFound(result.ErrorMessage);
+            return NotFound(new {result.ErrorMessage});
         }
 
         [HttpPut]
@@ -53,7 +53,7 @@ namespace LuniShop.Module.Products.Core.Api.Controllers
             if (result.IsSuccess)
                 return Ok(result.Value); // This might be redesigned
 
-            return BadRequest(result.ErrorMessage);
+            return BadRequest(new {result.ErrorMessage});
         }
     }
 }
