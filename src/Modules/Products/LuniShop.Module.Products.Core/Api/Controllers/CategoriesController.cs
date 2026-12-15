@@ -1,3 +1,4 @@
+using FluentValidation;
 using LuniShop.Module.Products.Core.Application.Categories.Commands;
 using LuniShop.Module.Products.Core.Application.Categories.Queries;
 using LuniShop.Shared.Abstractions.Mediator;
@@ -10,14 +11,23 @@ namespace LuniShop.Module.Products.Core.Api.Controllers
     public class CategoriesController : ControllerBase
     {
         private readonly IMediatorDispatcher _mediator;
-        public CategoriesController(IMediatorDispatcher mediator)
+        private readonly IValidator<CreateCategoryCommand> _createCategoryValidator;
+        public CategoriesController(IMediatorDispatcher mediator, IValidator<CreateCategoryCommand> createCategoryValidator)
         {
+            _createCategoryValidator = createCategoryValidator;
             _mediator = mediator;
         }
 
         [HttpPost]
         public async Task<IActionResult> Create(CreateCategoryCommand request, CancellationToken ct)
         {
+            var validationResult = await _createCategoryValidator.ValidateAsync(request, ct);
+
+            if (!validationResult.IsValid)
+                return BadRequest(validationResult
+                    .Errors
+                    .ToDictionary(x => x.PropertyName, x => x.ErrorMessage));
+
             var result = await _mediator.SendAsync(request, ct);
 
             if (result.IsSuccess)

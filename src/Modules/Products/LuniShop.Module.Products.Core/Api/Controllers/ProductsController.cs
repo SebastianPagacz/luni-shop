@@ -13,22 +13,28 @@ namespace LuniShop.Module.Products.Core.Api.Controllers
     public class ProductsController : ControllerBase
     {
         private readonly IMediatorDispatcher _mediator;
-        public ProductsController(IMediatorDispatcher mediator)
+        private readonly IValidator<CreateProductCommand> _createProductValidator;
+        private readonly IValidator<PatchProductCommand> _patchProductValidator;
+        public ProductsController(
+            IMediatorDispatcher mediator,
+            IValidator<CreateProductCommand> createProductValidator,
+            IValidator<PatchProductCommand> patchProductValidator)
         {
             _mediator = mediator;
+            _createProductValidator = createProductValidator;
+            _patchProductValidator = patchProductValidator;
         }
 
         // Wedlug mojego rozumenia to nie moze byc internal, kontrolery beda uzywane w bootstraperze dla ktorego internal nie przejdzie
         [HttpPost]
         public async Task<IActionResult> Create([FromBody]CreateProductCommand request, CancellationToken ct = default)
         {
-            var validationResult = new CreateProductCommandValidator()
-                .Validate(request);
+            var validationResult = await _createProductValidator.ValidateAsync(request, ct);
 
             if (!validationResult.IsValid)
                 return BadRequest(validationResult
                     .Errors
-                    .Select(x => new { ValidationError = x.ErrorMessage }));
+                    .ToDictionary(x => x.PropertyName, x => x.ErrorMessage));
 
             var result = await _mediator.SendAsync(request, ct);
 
@@ -59,12 +65,12 @@ namespace LuniShop.Module.Products.Core.Api.Controllers
         public async Task<IActionResult> Patch(Guid id, [FromBody] PatchProductRequest request, CancellationToken ct = default)
         {
             var command = new PatchProductCommand(id, request.Name, request.Price, request.Stock, request.CategoryIds);
-            var validationResult = new PatchProductCommandValidator().Validate(command);
+            var validationResult = await _patchProductValidator.ValidateAsync(command, ct);
 
             if(!validationResult.IsValid)
                 return BadRequest(validationResult
                     .Errors
-                    .Select(x => new { ValidationError = x.ErrorMessage }));
+                    .ToDictionary(x => x.PropertyName, x => x.ErrorMessage));
 
             var result = await _mediator.SendAsync(command, ct);
 

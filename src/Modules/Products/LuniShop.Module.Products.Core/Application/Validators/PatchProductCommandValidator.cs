@@ -9,7 +9,7 @@ public class PatchProductCommandValidator : AbstractValidator<PatchProductComman
     {
         RuleFor(x => x.Name)
             .MaximumLength(256)
-            .WithMessage("Name can't be null, white space or exceed 256 characters.");
+            .WithMessage("Name can't exceed 256 characters.");
 
         RuleFor(x => x.Price)
             .GreaterThan(0)
