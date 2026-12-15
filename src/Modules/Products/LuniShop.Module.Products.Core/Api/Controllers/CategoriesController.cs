@@ -1,6 +1,7 @@
 using FluentValidation;
 using LuniShop.Module.Products.Core.Application.Categories.Commands;
 using LuniShop.Module.Products.Core.Application.Categories.Queries;
+using LuniShop.Module.Products.Core.Application.Validators;
 using LuniShop.Shared.Abstractions.Mediator;
 using Microsoft.AspNetCore.Mvc;
 
@@ -12,10 +13,15 @@ namespace LuniShop.Module.Products.Core.Api.Controllers
     {
         private readonly IMediatorDispatcher _mediator;
         private readonly IValidator<CreateCategoryCommand> _createCategoryValidator;
-        public CategoriesController(IMediatorDispatcher mediator, IValidator<CreateCategoryCommand> createCategoryValidator)
+        private readonly IValidator<PutCategoryCommand> _putCategoryValidator;
+        public CategoriesController(
+            IMediatorDispatcher mediator,
+            IValidator<CreateCategoryCommand> createCategoryValidator,
+            IValidator<PutCategoryCommand> putCategoryValidator)
         {
-            _createCategoryValidator = createCategoryValidator;
             _mediator = mediator;
+            _createCategoryValidator = createCategoryValidator;
+            _putCategoryValidator = putCategoryValidator;
         }
 
         [HttpPost]
@@ -58,6 +64,13 @@ namespace LuniShop.Module.Products.Core.Api.Controllers
         [HttpPut]
         public async Task<IActionResult> Put([FromBody] PutCategoryCommand request, CancellationToken ct)
         {
+            var validationResult = await _putCategoryValidator.ValidateAsync(request, ct);
+
+            if (!validationResult.IsValid)
+                return BadRequest(validationResult
+                    .Errors
+                    .ToDictionary(x => x.PropertyName, x => x.ErrorMessage));
+
             var result = await _mediator.SendAsync(request, ct);
 
             if (result.IsSuccess)
