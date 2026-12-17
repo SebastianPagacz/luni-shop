@@ -1,0 +1,37 @@
+using LuniShop.Shared.Abstractions.Results;
+
+namespace LuniShop.Module.Cart.Domain.Models;
+
+public class Cart
+{
+    public Guid CartId { get; init; }
+    public IReadOnlyDictionary<Guid, int> ProductIdsAndQuantities => _productIdsAndQuantities.AsReadOnly();
+    private Dictionary<Guid, int> _productIdsAndQuantities = new Dictionary<Guid, int>();
+    public bool IsDeleted { get; private set; }
+    // To be added sessionId or userId this class is only a blueprint
+
+    private Cart() { }
+
+    public static Result<Cart> CreateCart() => ResultFactory.Success(new Cart());
+
+    public void AddProductIdsAndQuantities(IDictionary<Guid, int> productIdsAndQuantities)
+    {
+        foreach(var item in productIdsAndQuantities)
+        {
+            if (!_productIdsAndQuantities.Any(x => x.Key.Equals(item.Key) && item.Value > 0))
+                _productIdsAndQuantities.Add(item.Key, item.Value);
+        }
+    }
+    public Result<Cart> DeleteProductId(Guid productId)
+    {
+        Guid? productToDelete = _productIdsAndQuantities.Keys.SingleOrDefault(productId);
+
+        if(productToDelete is not null)
+        {
+            _productIdsAndQuantities.Remove(productId);
+            return ResultFactory.Success(this);
+        }
+
+        return ResultFactory.Failure<Cart>($"Cart item with Id: {productId} was not found.");
+    }
+}
