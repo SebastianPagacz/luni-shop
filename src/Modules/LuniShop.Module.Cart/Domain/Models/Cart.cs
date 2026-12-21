@@ -24,9 +24,9 @@ public class Cart
     }
     public Result<Cart> DeleteProductId(Guid productId)
     {
-        Guid? productToDelete = _productIdsAndQuantities.Keys.SingleOrDefault(productId);
+        Guid? productToDelete = _productIdsAndQuantities.Keys.SingleOrDefault(x => x == productId);
 
-        if(productToDelete is not null)
+        if(productToDelete is not null && productToDelete != Guid.Empty)
         {
             _productIdsAndQuantities.Remove(productId);
             return ResultFactory.Success(this);
