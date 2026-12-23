@@ -18,9 +18,21 @@ public class Cart
     {
         foreach(var item in productIdsAndQuantities)
         {
-            if (!_productIdsAndQuantities.Any(x => x.Key.Equals(item.Key) && item.Value > 0))
-                _productIdsAndQuantities.Add(item.Key, item.Value);
+            AddAbsentProductIdAndQuantity(item);
         }
+    }
+    public Result<Cart> UpdateCart(IDictionary<Guid, int> productIdsAndQuantities)
+    {
+        foreach(var item in productIdsAndQuantities)
+        {
+            AddAbsentProductIdAndQuantity(item);
+            if (item.Value > 0)
+            {
+                _productIdsAndQuantities[item.Key] = item.Value;
+            }
+        }
+
+        return ResultFactory.Success(this);
     }
     public Result<Cart> DeleteProductId(Guid productId)
     {
@@ -33,5 +45,13 @@ public class Cart
         }
 
         return ResultFactory.Failure<Cart>($"Cart item with Id: {productId} was not found.");
+    }
+
+    private void AddAbsentProductIdAndQuantity(KeyValuePair<Guid, int> item)
+    {
+        if (!_productIdsAndQuantities.Any(x => x.Key.Equals(item.Key)) && item.Value > 0)
+        {
+            _productIdsAndQuantities.Add(item.Key, item.Value);
+        }
     }
 }

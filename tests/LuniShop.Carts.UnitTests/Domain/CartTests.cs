@@ -20,27 +20,33 @@ public class CartTests
         Assert.False(cartResult.Value.IsDeleted);
     }
 
-    // public static TheoryData<Dictionary<Guid, int>> AddProductIdsAndQuantities_ShouldAddProductIdsAndQuantities_WhenProvidingValidValues_Data => new()
-    // {
-    //     new Dictionary<Guid, int>
-    //     {
-    //         { new Guid(), 10 },
-    //         { new Guid(), 7 },
-    //     },
-    //     new Dictionary<Guid, int>
-    //     {
-    //         { new Guid(), 10 },
-    //         { new Guid(), -7 },
-    //     },
-    //     new Dictionary<Guid, int>(),
-    // };
+    public static TheoryData<Dictionary<Guid, int>> AddProductIdsAndQuantities_ShouldNotAddProductIds_WhenProvidingInvalidValues_Data => new()
+    {
+        new Dictionary<Guid, int>
+        {
+            { _firstGuid, 0 },
+        },
+        new Dictionary<Guid, int>
+        {
+            { _firstGuid, -1 },
+            { _secondGuid, -7 },
+        },
+        new Dictionary<Guid, int>(),
+    };
 
-    // [Theory]
-    // [MemberData(nameof(AddProductIdsAndQuantities_ShouldAddProductIdsAndQuantities_WhenProvidingValidValues_Data))]
-    // public void AddProductIdsAndQuantities_ShouldAddProductIdsAndQuantities_WhenProvidingValidValues(Dictionary<Guid, int> dictionary)
-    // {
-    //     throw new NotImplementedException(dictionary.Keys.ToString());
-    // }
+    [Theory]
+    [MemberData(nameof(AddProductIdsAndQuantities_ShouldNotAddProductIds_WhenProvidingInvalidValues_Data))]
+    public void AddProductIdsAndQuantities_ShouldNotAddProductIds_WhenProvidingInvalidValues(Dictionary<Guid, int> values)
+    {
+        // Arrange
+        var cart = Cart.CreateCart().Value;
+
+        // Act
+        cart!.AddProductIdsAndQuantities(values);
+
+        // Assert
+        Assert.Empty(cart.ProductIdsAndQuantities);
+    }
 
     [Fact]
     public void AddProductIdsAndQuantities_ShouldAddProductIdsAndQuantities_WhenProvidingValidValues()
@@ -78,7 +84,7 @@ public class CartTests
             { _secondGuid, 1 }
         };
 
-        var expectedOutput = new Dictionary<Guid, int>
+        var expectedResult = new Dictionary<Guid, int>
         {
             { _firstGuid, 10 },
             { _secondGuid, 1 }
@@ -89,12 +95,12 @@ public class CartTests
         cart!.AddProductIdsAndQuantities(secondToAdd);
 
         // Assert
-        Assert.Equivalent(expectedOutput, cart.ProductIdsAndQuantities);
+        Assert.Equivalent(expectedResult, cart.ProductIdsAndQuantities);
         Assert.NotEqual(secondToAdd, cart.ProductIdsAndQuantities);
     }
 
     [Fact]
-    public async Task DeleteProductId_ShouldReturnSuccessfulResult_WhenDeletingExistingId()
+    public void DeleteProductId_ShouldReturnSuccessfulResult_WhenDeletingExistingId()
     {
         // Arrange
         var cart = SetupCartWithProducts();
@@ -110,7 +116,7 @@ public class CartTests
     }
 
     [Fact]
-    public async Task DeleteProductId_ShouldNotDelete_WhenDeletingNonExistingId()
+    public void DeleteProductId_ShouldNotDelete_WhenDeletingNonExistingId()
     {
         // Arrange
         var cart = SetupCartWithProducts();
@@ -128,6 +134,106 @@ public class CartTests
         Assert.False(result.IsSuccess);
         Assert.Equal($"Cart item with Id: {_thirdGuid} was not found.", result.ErrorMessage);
         Assert.Equivalent(expectedResult, cart.ProductIdsAndQuantities);
+    }
+
+    [Fact]
+    public void UpdateCart_ShouldAdjustQuantities_WhenProductsAreInTheCart()
+    {
+        // Arrange
+        var cart = SetupCartWithProducts();
+
+        var request = new Dictionary<Guid, int>
+        {
+            { _firstGuid, 8 },
+            { _secondGuid, 9 }
+        };
+
+        // Act
+        var result = cart.UpdateCart(request);
+
+        // Assert
+        Assert.True(result.IsSuccess);
+        Assert.Equal(8, result.Value.ProductIdsAndQuantities[_firstGuid]);
+        Assert.Equal(9, result.Value.ProductIdsAndQuantities[_secondGuid]);
+    }
+
+    [Fact]
+    public void UpdateCart_ShouldAddProductIdAndQuantity_WhenProductIsNotInTheCart()
+    {
+        // Arrange
+        var cart = SetupCartWithProducts();
+
+        var request = new Dictionary<Guid, int>
+        {
+            { _thirdGuid, 1 }
+        };
+
+        var expectedResult = new Dictionary<Guid, int>
+        {
+            { _firstGuid, 10 },
+            { _secondGuid, 7 },
+            { _thirdGuid, 1 },
+        };
+
+        // Act
+        var result = cart.UpdateCart(request);
+
+        // Assert
+        Assert.True(result.IsSuccess);
+        Assert.Equivalent(expectedResult, result.Value.ProductIdsAndQuantities);
+    }
+
+    [Fact]
+    public void UpdateCart_ShouldAddAbsentAndUpdateNonExisting_WhenRequestContainsBothTypes()
+    {
+        // Arrange
+        var cart = SetupCartWithProducts();
+
+        var request = new Dictionary<Guid, int>
+        {
+            { _secondGuid, 1 },
+            { _thirdGuid, 1 }
+        };
+
+        var expectedResult = new Dictionary<Guid, int>
+        {
+            { _firstGuid, 10 },
+            { _secondGuid, 1 },
+            { _thirdGuid, 1 },
+        };
+
+        // Act
+        var result = cart.UpdateCart(request);
+
+        // Assert
+        Assert.True(result.IsSuccess);
+        Assert.Equivalent(expectedResult, result.Value.ProductIdsAndQuantities);
+    }
+
+    [Fact]
+    public void UpdateCart_ShouldIgnoreProductIds_WhenRequestingInvalidQuantities()
+    {
+        // Arrange
+        var cart = SetupCartWithProducts();
+
+        var request = new Dictionary<Guid, int>
+        {
+            { _secondGuid, -1 },
+            { _thirdGuid, 0 }
+        };
+
+        var expectedResult = new Dictionary<Guid, int>
+        {
+            { _firstGuid, 10 },
+            { _secondGuid, 7 },
+        };
+
+        // Act
+        var result = cart.UpdateCart(request);
+
+        // Assert
+        Assert.True(result.IsSuccess);
+        Assert.Equivalent(expectedResult, result.Value.ProductIdsAndQuantities);
     }
 
     private static Cart SetupCartWithProducts()
