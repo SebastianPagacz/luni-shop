@@ -18,17 +18,16 @@ builder.Services.AddHealthChecks();
 builder.Services.AddOpenApi();
 
 // Services registration
-var produtcDbConnString = builder.Configuration.GetConnectionString("ProductDbConnectionString") ?? "";
-var cartDbConnString = builder.Configuration.GetConnectionString("CartDbConnectionString") ?? "";
+var dbConnectionString = builder.Configuration.GetConnectionString("DbConnectionString") ?? "";
 
 ApplicationDependencyInjection.AddMediator(builder.Services);
 ApplicationDependencyInjection.AddFluentValidation(builder.Services);
 
-InfrastructureDependencyInjection.AddDbContext(builder.Services, produtcDbConnString);
+InfrastructureDependencyInjection.AddDbContext(builder.Services, dbConnectionString);
 InfrastructureDependencyInjection.AddRepositories(builder.Services);
 InfrastructureDependencyInjection.AddQueryServices(builder.Services);
 
-CartInfraDependencyInjection.AddDbContext(builder.Services, cartDbConnString);
+CartInfraDependencyInjection.AddDbContext(builder.Services, dbConnectionString);
 
 SharedAbstractionsDependencyInjection.RegisterSharedAbstractions(builder.Services);
 

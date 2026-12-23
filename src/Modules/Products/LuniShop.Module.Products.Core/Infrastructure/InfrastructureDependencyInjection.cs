@@ -14,6 +14,11 @@ public static class InfrastructureDependencyInjection
 {
     public static IServiceCollection AddDbContext(this IServiceCollection services, string databaseConnectionString)
     {
+        if (string.IsNullOrWhiteSpace(databaseConnectionString))
+        {
+            throw new ArgumentException("Internal Server Error");
+        }
+        
         services.AddDbContext<AppDbContext>(options =>
             options.UseNpgsql(databaseConnectionString));
 

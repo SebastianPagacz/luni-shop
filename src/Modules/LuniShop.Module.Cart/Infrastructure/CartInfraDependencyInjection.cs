@@ -13,7 +13,8 @@ public static class CartInfraDependencyInjection
             throw new ArgumentException("Internal Server Error.");
         }
 
-        services.AddDbContext<CartDbContext>(options => options.UseNpgsql(connectionString));
+        services.AddDbContext<CartDbContext>(options =>
+            options.UseNpgsql(connectionString));
 
         return services;
     }

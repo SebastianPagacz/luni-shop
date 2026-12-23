@@ -8,7 +8,9 @@ public class CartDbContext : DbContext // Zamiast robic to w ten sposob myskle z
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        modelBuilder.ApplyConfigurationsFromAssembly(typeof(CartDbContext).Assembly);
+        modelBuilder
+            .ApplyConfigurationsFromAssembly(typeof(CartDbContext).Assembly)
+            .HasDefaultSchema("cart");
     }
 
     public DbSet<Domain.Models.Cart> Carts { get; set; }
