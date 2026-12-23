@@ -1,3 +1,4 @@
+using LuniShop.Module.Cart.Infrastructure;
 using LuniShop.Module.Products.Core.Api.Controllers;
 using LuniShop.Module.Products.Core.Application;
 using LuniShop.Module.Products.Core.Infrastructure;
@@ -17,14 +18,17 @@ builder.Services.AddHealthChecks();
 builder.Services.AddOpenApi();
 
 // Services registration
-var dbConnString = builder.Configuration.GetConnectionString("DbConnectionString") ?? "error";
+var produtcDbConnString = builder.Configuration.GetConnectionString("ProductDbConnectionString") ?? "";
+var cartDbConnString = builder.Configuration.GetConnectionString("CartDbConnectionString") ?? "";
 
 ApplicationDependencyInjection.AddMediator(builder.Services);
 ApplicationDependencyInjection.AddFluentValidation(builder.Services);
 
-InfrastructureDependencyInjection.AddDbContext(builder.Services, dbConnString);
+InfrastructureDependencyInjection.AddDbContext(builder.Services, produtcDbConnString);
 InfrastructureDependencyInjection.AddRepositories(builder.Services);
 InfrastructureDependencyInjection.AddQueryServices(builder.Services);
+
+CartInfraDependencyInjection.AddDbContext(builder.Services, cartDbConnString);
 
 SharedAbstractionsDependencyInjection.RegisterSharedAbstractions(builder.Services);
 
