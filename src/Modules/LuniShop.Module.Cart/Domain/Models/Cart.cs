@@ -4,7 +4,7 @@ namespace LuniShop.Module.Cart.Domain.Models;
 
 public class Cart
 {
-    public Guid CartId { get; init; }
+    public Guid Id { get; init; }
     public IReadOnlyDictionary<Guid, int> ProductIdsAndQuantities => _productIdsAndQuantities.AsReadOnly();
     private Dictionary<Guid, int> _productIdsAndQuantities = new Dictionary<Guid, int>();
     public bool IsDeleted { get; private set; }
