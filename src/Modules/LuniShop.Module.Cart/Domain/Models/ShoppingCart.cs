@@ -2,7 +2,7 @@ using LuniShop.Shared.Abstractions.Results;
 
 namespace LuniShop.Module.Cart.Domain.Models;
 
-public class Cart
+public class ShoppingCart
 {
     public Guid Id { get; init; }
     public IReadOnlyDictionary<Guid, int> ProductIdsAndQuantities => _productIdsAndQuantities.AsReadOnly();
@@ -10,9 +10,9 @@ public class Cart
     public bool IsDeleted { get; private set; }
     // To be added sessionId or userId this class is only a blueprint
 
-    private Cart() { }
+    private ShoppingCart() { }
 
-    public static Result<Cart> CreateCart() => ResultFactory.Success(new Cart());
+    public static Result<ShoppingCart> CreateCart() => ResultFactory.Success(new ShoppingCart());
 
     public void AddProductIdsAndQuantities(IDictionary<Guid, int> productIdsAndQuantities)
     {
@@ -21,7 +21,7 @@ public class Cart
             AddAbsentProductIdAndQuantity(item);
         }
     }
-    public Result<Cart> UpdateCart(IDictionary<Guid, int> productIdsAndQuantities)
+    public Result<ShoppingCart> UpdateCart(IDictionary<Guid, int> productIdsAndQuantities)
     {
         foreach(var item in productIdsAndQuantities)
         {
@@ -34,7 +34,7 @@ public class Cart
 
         return ResultFactory.Success(this);
     }
-    public Result<Cart> DeleteProductId(Guid productId)
+    public Result<ShoppingCart> DeleteProductId(Guid productId)
     {
         Guid? productToDelete = _productIdsAndQuantities.Keys.SingleOrDefault(x => x == productId);
 
@@ -44,7 +44,7 @@ public class Cart
             return ResultFactory.Success(this);
         }
 
-        return ResultFactory.Failure<Cart>($"Cart item with Id: {productId} was not found.");
+        return ResultFactory.Failure<ShoppingCart>($"Cart item with Id: {productId} was not found.");
     }
 
     private void AddAbsentProductIdAndQuantity(KeyValuePair<Guid, int> item)
