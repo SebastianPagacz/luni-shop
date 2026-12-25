@@ -12,12 +12,21 @@ public class CreateCartHandler : ICommandHandler<CreateCartCommand, Result<Shopp
     {
         _repository = repository;
     }
-    public Task<Result<ShoppingCart>> HandleAsync(CreateCartCommand command, CancellationToken ct = default)
+    public async Task<Result<ShoppingCart>> HandleAsync(CreateCartCommand command, CancellationToken ct = default)
     {
         // Obecnie - nie mam id usera (mam sesje ale jeszcze nie zdecyowalem co bedzie uzywane)
         // wiec nie sprawdzam czy koszyk dla usera istnieje. Na kazdy request tworze nowy koszyk.
         // Oczekiwany refactor.
-        var newCart = ShoppingCart.CreateCart();
-        throw new NotImplementedException();
+        var newCartResult = ShoppingCart.CreateCart();
+
+        if (newCartResult.IsSuccess && command.ProductIdsAndQuantities is not null)
+        {
+            newCartResult.Value.AddProductIdsAndQuantities(command.ProductIdsAndQuantities);
+        }
+
+        _repository.Add(newCartResult.Value!);
+        await _repository.CommitAsync(ct);
+
+        return ResultFactory.Success(newCartResult.Value!); // Zawsze sukces
     }
 }
