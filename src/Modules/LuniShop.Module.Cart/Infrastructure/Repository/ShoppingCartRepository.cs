@@ -48,7 +48,7 @@ public class CartRepository : IRepository<ShoppingCart>
 
     public async Task<Result<ShoppingCart>> GetByIdAsync(Guid id, CancellationToken ct = default)
     {
-        var existingCart = await _context.ShoppingCarts.SingleOrDefaultAsync(x => x.Id == id, ct);
+        var existingCart = await _context.ShoppingCarts.Include(x => x.CartItems).SingleOrDefaultAsync(x => x.Id == id, ct);
 
         if (existingCart is null)
         {

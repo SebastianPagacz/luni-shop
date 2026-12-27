@@ -18,7 +18,7 @@ public class UpdateCartHandler : ICommandHandler<UpdateCartCommand, Result<Shopp
 
         if (existingCartResult.IsSuccess)
         {
-            existingCartResult.Value.UpdateCart(command.ProductIdsAndQuantities);
+            existingCartResult.Value.UpdateCart(command.CartItems);
             await _repository.CommitAsync(ct);
 
             return ResultFactory.Success(existingCartResult.Value);
@@ -28,7 +28,7 @@ public class UpdateCartHandler : ICommandHandler<UpdateCartCommand, Result<Shopp
 
         if (newCartResult.IsSuccess)
         {
-            newCartResult.Value.AddProductIdsAndQuantities(command.ProductIdsAndQuantities);
+            newCartResult.Value.AddCartItems(command.CartItems);
 
             _repository.Add(newCartResult.Value);
             await _repository.CommitAsync(ct);

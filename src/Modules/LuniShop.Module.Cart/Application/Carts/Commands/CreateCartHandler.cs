@@ -19,9 +19,9 @@ public class CreateCartHandler : ICommandHandler<CreateCartCommand, Result<Shopp
         // Oczekiwany refactor.
         var newCartResult = ShoppingCart.CreateCart();
 
-        if (newCartResult.IsSuccess && command.ProductIdsAndQuantities is not null)
+        if (newCartResult.IsSuccess && command.CartItems is not null)
         {
-            newCartResult.Value.AddProductIdsAndQuantities(command.ProductIdsAndQuantities);
+            newCartResult.Value.AddCartItems(command.CartItems);
         }
 
         _repository.Add(newCartResult.Value!);

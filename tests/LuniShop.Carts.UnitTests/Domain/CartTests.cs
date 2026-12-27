@@ -1,4 +1,5 @@
 using LuniShop.Module.Cart.Domain.Models;
+using LuniShop.Module.Cart.Domain.Primitives;
 
 namespace LuniShop.Carts.UnitTests.Domain;
 
@@ -16,87 +17,129 @@ public class ShoppingCartTests
 
         // Assert
         Assert.True(ShoppingCartResult.IsSuccess);
-        Assert.Empty(ShoppingCartResult.Value.ProductIdsAndQuantities);
+        Assert.Empty(ShoppingCartResult.Value.CartItems);
         Assert.False(ShoppingCartResult.Value.IsDeleted);
     }
 
-    public static TheoryData<Dictionary<Guid, int>> AddProductIdsAndQuantities_ShouldNotAddProductIds_WhenProvidingInvalidValues_Data => new()
+    public static TheoryData<List<ShoppingCartItem>> AddCartItems_ShouldNotAddProductIds_WhenProvidingInvalidValues_Data => new()
     {
-        new Dictionary<Guid, int>
+        new List<ShoppingCartItem>
         {
-            { _firstGuid, 0 },
+            {new ShoppingCartItem
+            {
+                ProductId = _firstGuid,
+                Quantitiy = 0
+            }},
         },
-        new Dictionary<Guid, int>
+
+        new List<ShoppingCartItem>
         {
-            { _firstGuid, -1 },
-            { _secondGuid, -7 },
+            new ShoppingCartItem
+            {
+                ProductId = _firstGuid,
+                Quantitiy = -1
+            },
+            new ShoppingCartItem
+            {
+                ProductId = _secondGuid,
+                Quantitiy = -7
+            }
         },
-        new Dictionary<Guid, int>(),
+
+        new List<ShoppingCartItem>(),
     };
 
     [Theory]
-    [MemberData(nameof(AddProductIdsAndQuantities_ShouldNotAddProductIds_WhenProvidingInvalidValues_Data))]
-    public void AddProductIdsAndQuantities_ShouldNotAddProductIds_WhenProvidingInvalidValues(Dictionary<Guid, int> values)
+    [MemberData(nameof(AddCartItems_ShouldNotAddProductIds_WhenProvidingInvalidValues_Data))]
+    public void AddCartItems_ShouldNotAddProductIds_WhenProvidingInvalidValues(List<ShoppingCartItem> values)
     {
         // Arrange
         var cart = ShoppingCart.CreateCart().Value;
 
         // Act
-        cart!.AddProductIdsAndQuantities(values);
+        cart!.AddCartItems(values);
 
         // Assert
-        Assert.Empty(cart.ProductIdsAndQuantities);
+        Assert.Empty(cart.CartItems);
     }
 
     [Fact]
-    public void AddProductIdsAndQuantities_ShouldAddProductIdsAndQuantities_WhenProvidingValidValues()
+    public void AddCartItems_ShouldAddCartItems_WhenProvidingValidValues()
     {
         // Arrange
         var cart = ShoppingCart.CreateCart().Value;
 
-        var toAdd = new Dictionary<Guid, int>
+        var toAdd = new List<ShoppingCartItem>
         {
-            { Guid.NewGuid(), 10 },
-            { Guid.NewGuid(), 7 },
+            new ShoppingCartItem
+            {
+                ProductId = _firstGuid,
+                Quantitiy = 10
+            },
+            new ShoppingCartItem
+            {
+                ProductId = _secondGuid,
+                Quantitiy = 7
+            }
         };
 
         // Act
-        cart!.AddProductIdsAndQuantities(toAdd);
+        cart!.AddCartItems(toAdd);
 
         // Assert
-        Assert.Equivalent(toAdd, cart.ProductIdsAndQuantities);
+        Assert.Equivalent(toAdd, cart.CartItems);
     }
 
     [Fact]
-    public void AddProductIdsAndQuantities_ShouldShouldignoreValues_WhenProvidingSameId()
+    public void AddCartItems_ShouldShouldignoreValues_WhenProvidingSameId()
     {
         // Arrange
         var cart = ShoppingCart.CreateCart().Value;
 
-        var firstToAdd = new Dictionary<Guid, int>
+        var firstToAdd = new List<ShoppingCartItem>
         {
-            { _firstGuid, 10 },
+            new ShoppingCartItem
+            {
+                ProductId = _firstGuid,
+                Quantitiy = 10
+            }
         };
 
-        var secondToAdd = new Dictionary<Guid, int>
+        var secondToAdd = new List<ShoppingCartItem>
         {
-            { _firstGuid, 7 },
-            { _secondGuid, 1 }
+            new ShoppingCartItem
+            {
+                ProductId = _firstGuid,
+                Quantitiy = 7
+            },
+            new ShoppingCartItem
+            {
+                ProductId = _secondGuid,
+                Quantitiy = 1
+            }
         };
 
-        var expectedResult = new Dictionary<Guid, int>
+        var expectedResult = new List<ShoppingCartItem>
         {
-            { _firstGuid, 10 },
-            { _secondGuid, 1 }
+            new ShoppingCartItem
+            {
+                ProductId = _firstGuid,
+                Quantitiy = 10
+            },
+            new ShoppingCartItem
+            {
+                ProductId = _secondGuid,
+                Quantitiy = 1
+            }
         };
 
         // Act
-        cart!.AddProductIdsAndQuantities(firstToAdd);
-        cart!.AddProductIdsAndQuantities(secondToAdd);
+        cart!.AddCartItems(firstToAdd);
+        cart!.AddCartItems(secondToAdd);
 
         // Assert
-        Assert.Equivalent(expectedResult, cart.ProductIdsAndQuantities);
-        Assert.NotEqual(secondToAdd, cart.ProductIdsAndQuantities);
+        Assert.Equivalent(expectedResult, cart.CartItems);
+        Assert.NotEqual(secondToAdd, cart.CartItems);
     }
 
     [Fact]
@@ -108,11 +151,19 @@ public class ShoppingCartTests
         // Act & Assert
         var firstResult = cart.DeleteProductId(_firstGuid);
         Assert.True(firstResult.IsSuccess);
-        Assert.Equivalent(new Dictionary<Guid, int>{{ _secondGuid, 7 }}, cart.ProductIdsAndQuantities);
+        Assert.Equivalent(new List<ShoppingCartItem>
+        {
+            new ShoppingCartItem
+            {
+                ProductId = _secondGuid,
+                Quantitiy = 7
+            }
+        },
+        cart.CartItems);
 
         var secondResult = cart.DeleteProductId(_secondGuid);
         Assert.True(secondResult.IsSuccess);
-        Assert.Empty(cart.ProductIdsAndQuantities);
+        Assert.Empty(cart.CartItems);
     }
 
     [Fact]
@@ -121,10 +172,18 @@ public class ShoppingCartTests
         // Arrange
         var ShoppingCart = SetupShoppingCartWithProducts();
 
-        var expectedResult = new Dictionary<Guid, int>
+        var expectedResult = new List<ShoppingCartItem>
         {
-            { _firstGuid, 10 },
-            { _secondGuid, 7 }
+            new ShoppingCartItem
+            {
+                ProductId = _firstGuid,
+                Quantitiy = 10
+            },
+            new ShoppingCartItem
+            {
+                ProductId = _secondGuid,
+                Quantitiy = 7
+            }
         };
 
         // Act
@@ -133,7 +192,7 @@ public class ShoppingCartTests
         // Assert
         Assert.False(result.IsSuccess);
         Assert.Equal($"Cart item with Id: {_thirdGuid} was not found.", result.ErrorMessage);
-        Assert.Equivalent(expectedResult, ShoppingCart.ProductIdsAndQuantities);
+        Assert.Equivalent(expectedResult, ShoppingCart.CartItems);
     }
 
     [Fact]
@@ -142,10 +201,18 @@ public class ShoppingCartTests
         // Arrange
         var ShoppingCart = SetupShoppingCartWithProducts();
 
-        var request = new Dictionary<Guid, int>
+        var request = new List<ShoppingCartItem>
         {
-            { _firstGuid, 8 },
-            { _secondGuid, 9 }
+            new ShoppingCartItem
+            {
+                ProductId = _firstGuid,
+                Quantitiy = 8
+            },
+            new ShoppingCartItem
+            {
+                ProductId = _secondGuid,
+                Quantitiy = 9
+            }
         };
 
         // Act
@@ -153,8 +220,8 @@ public class ShoppingCartTests
 
         // Assert
         Assert.True(result.IsSuccess);
-        Assert.Equal(8, result.Value.ProductIdsAndQuantities[_firstGuid]);
-        Assert.Equal(9, result.Value.ProductIdsAndQuantities[_secondGuid]);
+        Assert.Equal(8, result.Value.CartItems.FirstOrDefault(x => x.ProductId == _firstGuid)!.Quantitiy);
+        Assert.Equal(9, result.Value.CartItems.FirstOrDefault(x => x.ProductId == _secondGuid)!.Quantitiy);
     }
 
     [Fact]
@@ -163,16 +230,32 @@ public class ShoppingCartTests
         // Arrange
         var ShoppingCart = SetupShoppingCartWithProducts();
 
-        var request = new Dictionary<Guid, int>
+        var request = new List<ShoppingCartItem>
         {
-            { _thirdGuid, 1 }
+            new ShoppingCartItem
+            {
+                ProductId = _thirdGuid,
+                Quantitiy = 1
+            },
         };
 
-        var expectedResult = new Dictionary<Guid, int>
+        var expectedResult = new List<ShoppingCartItem>
         {
-            { _firstGuid, 10 },
-            { _secondGuid, 7 },
-            { _thirdGuid, 1 },
+            new ShoppingCartItem
+            {
+                ProductId = _firstGuid,
+                Quantitiy = 10
+            },
+            new ShoppingCartItem
+            {
+                ProductId = _secondGuid,
+                Quantitiy = 7
+            },
+            new ShoppingCartItem
+            {
+                ProductId = _thirdGuid,
+                Quantitiy = 1
+            },
         };
 
         // Act
@@ -180,7 +263,7 @@ public class ShoppingCartTests
 
         // Assert
         Assert.True(result.IsSuccess);
-        Assert.Equivalent(expectedResult, result.Value.ProductIdsAndQuantities);
+        Assert.Equivalent(expectedResult, result.Value.CartItems);
     }
 
     [Fact]
@@ -189,17 +272,37 @@ public class ShoppingCartTests
         // Arrange
         var ShoppingCart = SetupShoppingCartWithProducts();
 
-        var request = new Dictionary<Guid, int>
+        var request = new List<ShoppingCartItem>
         {
-            { _secondGuid, 1 },
-            { _thirdGuid, 1 }
+            new ShoppingCartItem
+            {
+                ProductId = _secondGuid,
+                Quantitiy = 1
+            },
+            new ShoppingCartItem
+            {
+                ProductId = _thirdGuid,
+                Quantitiy = 1
+            }
         };
 
-        var expectedResult = new Dictionary<Guid, int>
+        var expectedResult = new List<ShoppingCartItem>
         {
-            { _firstGuid, 10 },
-            { _secondGuid, 1 },
-            { _thirdGuid, 1 },
+            new ShoppingCartItem
+            {
+                ProductId = _firstGuid,
+                Quantitiy = 10
+            },
+            new ShoppingCartItem
+            {
+                ProductId = _secondGuid,
+                Quantitiy = 1
+            },
+            new ShoppingCartItem
+            {
+                ProductId = _thirdGuid,
+                Quantitiy = 1
+            }
         };
 
         // Act
@@ -207,7 +310,7 @@ public class ShoppingCartTests
 
         // Assert
         Assert.True(result.IsSuccess);
-        Assert.Equivalent(expectedResult, result.Value.ProductIdsAndQuantities);
+        Assert.Equivalent(expectedResult, result.Value.CartItems);
     }
 
     [Fact]
@@ -216,16 +319,32 @@ public class ShoppingCartTests
         // Arrange
         var ShoppingCart = SetupShoppingCartWithProducts();
 
-        var request = new Dictionary<Guid, int>
+        var request = new List<ShoppingCartItem>
         {
-            { _secondGuid, -1 },
-            { _thirdGuid, 0 }
+            new ShoppingCartItem
+            {
+                ProductId = _secondGuid,
+                Quantitiy = 0
+            },
+            new ShoppingCartItem
+            {
+                ProductId = _thirdGuid,
+                Quantitiy = -1
+            }
         };
 
-        var expectedResult = new Dictionary<Guid, int>
+        var expectedResult = new List<ShoppingCartItem>
         {
-            { _firstGuid, 10 },
-            { _secondGuid, 7 },
+            new ShoppingCartItem
+            {
+                ProductId = _firstGuid,
+                Quantitiy = 10
+            },
+            new ShoppingCartItem
+            {
+                ProductId = _secondGuid,
+                Quantitiy = 7
+            },
         };
 
         // Act
@@ -233,20 +352,28 @@ public class ShoppingCartTests
 
         // Assert
         Assert.True(result.IsSuccess);
-        Assert.Equivalent(expectedResult, result.Value.ProductIdsAndQuantities);
+        Assert.Equivalent(expectedResult, result.Value.CartItems);
     }
 
     private static ShoppingCart SetupShoppingCartWithProducts()
     {
         var cart = ShoppingCart.CreateCart().Value;
 
-        var productIdsAndQuantities = new Dictionary<Guid, int>
+        var productIdsAndQuantities = new List<ShoppingCartItem>
         {
-            { _firstGuid, 10 },
-            { _secondGuid, 7 }
+            new ShoppingCartItem
+            {
+                ProductId = _firstGuid,
+                Quantitiy = 10
+            },
+            new ShoppingCartItem
+            {
+                ProductId = _secondGuid,
+                Quantitiy = 7
+            },
         };
 
-        cart!.AddProductIdsAndQuantities(productIdsAndQuantities);
+        cart!.AddCartItems(productIdsAndQuantities);
         return cart;
     }
 }

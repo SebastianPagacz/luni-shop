@@ -1,3 +1,4 @@
+using LuniShop.Module.Cart.Domain.Primitives;
 using LuniShop.Shared.Abstractions.Results;
 
 namespace LuniShop.Module.Cart.Domain.Models;
@@ -5,8 +6,8 @@ namespace LuniShop.Module.Cart.Domain.Models;
 public class ShoppingCart
 {
     public Guid Id { get; init; }
-    public IReadOnlyDictionary<Guid, int> ProductIdsAndQuantities => _productIdsAndQuantities.AsReadOnly();
-    private Dictionary<Guid, int> _productIdsAndQuantities = new Dictionary<Guid, int>();
+    public IReadOnlyCollection<ShoppingCartItem> CartItems => _cartItems.AsReadOnly();
+    private List<ShoppingCartItem> _cartItems = new List<ShoppingCartItem>();
     public bool IsDeleted { get; private set; }
     // To be added sessionId or userId this class is only a blueprint
 
@@ -14,21 +15,26 @@ public class ShoppingCart
 
     public static Result<ShoppingCart> CreateCart() => ResultFactory.Success(new ShoppingCart());
 
-    public void AddProductIdsAndQuantities(IDictionary<Guid, int> productIdsAndQuantities)
+    public void AddCartItems(IList<ShoppingCartItem> cartItems)
     {
-        foreach(var item in productIdsAndQuantities)
+        foreach(var item in cartItems)
         {
-            AddAbsentProductIdAndQuantity(item);
+            AddAbsentCartItems(item);
         }
     }
-    public Result<ShoppingCart> UpdateCart(IDictionary<Guid, int> productIdsAndQuantities)
+    public Result<ShoppingCart> UpdateCart(IList<ShoppingCartItem> cartItems)
     {
-        foreach(var item in productIdsAndQuantities)
+        foreach(var item in cartItems)
         {
-            AddAbsentProductIdAndQuantity(item);
-            if (item.Value > 0)
+            var addResult = AddAbsentCartItems(item);
+            if (addResult is false && item.Quantitiy > 0)
             {
-                _productIdsAndQuantities[item.Key] = item.Value;
+                var existingItem = _cartItems.FirstOrDefault(x => x.ProductId == item.ProductId);
+
+                if (existingItem is not null)
+                {
+                    existingItem.Quantitiy = item.Quantitiy;
+                }
             }
         }
 
@@ -36,22 +42,25 @@ public class ShoppingCart
     }
     public Result<ShoppingCart> DeleteProductId(Guid productId)
     {
-        Guid? productToDelete = _productIdsAndQuantities.Keys.SingleOrDefault(x => x == productId);
+        ShoppingCartItem? productToDelete = _cartItems.SingleOrDefault(x => x.ProductId == productId);
 
-        if(productToDelete is not null && productToDelete != Guid.Empty)
+        if(productToDelete is not null && productToDelete.ProductId != Guid.Empty)
         {
-            _productIdsAndQuantities.Remove(productId);
+            _cartItems.Remove(productToDelete);
             return ResultFactory.Success(this);
         }
 
         return ResultFactory.Failure<ShoppingCart>($"Cart item with Id: {productId} was not found.");
     }
 
-    private void AddAbsentProductIdAndQuantity(KeyValuePair<Guid, int> item)
+    private bool AddAbsentCartItems(ShoppingCartItem cartItem)
     {
-        if (!_productIdsAndQuantities.Any(x => x.Key.Equals(item.Key)) && item.Value > 0)
+        if (!_cartItems.Any(x => x.ProductId.Equals(cartItem.ProductId)) && cartItem.Quantitiy > 0)
         {
-            _productIdsAndQuantities.Add(item.Key, item.Value);
+            _cartItems.Add(cartItem);
+            return true;
         }
+
+        return false;
     }
 }
