@@ -1,3 +1,4 @@
+using LuniShop.Module.Cart.Application;
 using LuniShop.Module.Cart.Infrastructure;
 using LuniShop.Module.Products.Core.Api.Controllers;
 using LuniShop.Module.Products.Core.Application;
@@ -26,6 +27,8 @@ ApplicationDependencyInjection.AddFluentValidation(builder.Services);
 InfrastructureDependencyInjection.AddDbContext(builder.Services, dbConnectionString);
 InfrastructureDependencyInjection.AddRepositories(builder.Services);
 InfrastructureDependencyInjection.AddQueryServices(builder.Services);
+
+CartApplicationDependencyInjection.AddMediator(builder.Services);
 
 CartInfraDependencyInjection.AddDbContext(builder.Services, dbConnectionString);
 

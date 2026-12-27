@@ -1,3 +1,4 @@
+using LuniShop.Module.Cart.Domain.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace LuniShop.Module.Cart.Infrastructure.context;
@@ -13,5 +14,5 @@ public class CartDbContext : DbContext // Zamiast robic to w ten sposob myskle z
             .HasDefaultSchema("cart");
     }
 
-    public DbSet<Domain.Models.Cart> Carts { get; set; }
+    public DbSet<ShoppingCart> ShoppingCarts { get; set; }
 }

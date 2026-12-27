@@ -2,22 +2,22 @@ using LuniShop.Module.Cart.Domain.Models;
 
 namespace LuniShop.Carts.UnitTests.Domain;
 
-public class CartTests
+public class ShoppingCartTests
 {
     private static Guid _firstGuid = new Guid("4cecf1c2-c2b8-4ba6-b45e-2fe96ce6b7a7");
     private static Guid _secondGuid = new Guid("5b410a03-a80b-428f-9d9c-7734cd434c03");
     private static Guid _thirdGuid = new Guid("1234abab-a80b-428f-9d9c-7734cd434c03");
 
     [Fact]
-    public void CreateCart_ShouldReturnSuccessfulResult()
+    public void CreateShoppingCart_ShouldReturnSuccessfulResult()
     {
         // Arrange & Act
-        var cartResult = Cart.CreateCart();
+        var ShoppingCartResult = ShoppingCart.CreateCart();
 
         // Assert
-        Assert.True(cartResult.IsSuccess);
-        Assert.Empty(cartResult.Value.ProductIdsAndQuantities);
-        Assert.False(cartResult.Value.IsDeleted);
+        Assert.True(ShoppingCartResult.IsSuccess);
+        Assert.Empty(ShoppingCartResult.Value.ProductIdsAndQuantities);
+        Assert.False(ShoppingCartResult.Value.IsDeleted);
     }
 
     public static TheoryData<Dictionary<Guid, int>> AddProductIdsAndQuantities_ShouldNotAddProductIds_WhenProvidingInvalidValues_Data => new()
@@ -39,7 +39,7 @@ public class CartTests
     public void AddProductIdsAndQuantities_ShouldNotAddProductIds_WhenProvidingInvalidValues(Dictionary<Guid, int> values)
     {
         // Arrange
-        var cart = Cart.CreateCart().Value;
+        var cart = ShoppingCart.CreateCart().Value;
 
         // Act
         cart!.AddProductIdsAndQuantities(values);
@@ -52,7 +52,7 @@ public class CartTests
     public void AddProductIdsAndQuantities_ShouldAddProductIdsAndQuantities_WhenProvidingValidValues()
     {
         // Arrange
-        var cart = Cart.CreateCart().Value;
+        var cart = ShoppingCart.CreateCart().Value;
 
         var toAdd = new Dictionary<Guid, int>
         {
@@ -71,7 +71,7 @@ public class CartTests
     public void AddProductIdsAndQuantities_ShouldShouldignoreValues_WhenProvidingSameId()
     {
         // Arrange
-        var cart = Cart.CreateCart().Value;
+        var cart = ShoppingCart.CreateCart().Value;
 
         var firstToAdd = new Dictionary<Guid, int>
         {
@@ -103,7 +103,7 @@ public class CartTests
     public void DeleteProductId_ShouldReturnSuccessfulResult_WhenDeletingExistingId()
     {
         // Arrange
-        var cart = SetupCartWithProducts();
+        var cart = SetupShoppingCartWithProducts();
 
         // Act & Assert
         var firstResult = cart.DeleteProductId(_firstGuid);
@@ -119,7 +119,7 @@ public class CartTests
     public void DeleteProductId_ShouldNotDelete_WhenDeletingNonExistingId()
     {
         // Arrange
-        var cart = SetupCartWithProducts();
+        var ShoppingCart = SetupShoppingCartWithProducts();
 
         var expectedResult = new Dictionary<Guid, int>
         {
@@ -128,19 +128,19 @@ public class CartTests
         };
 
         // Act
-        var result = cart.DeleteProductId(_thirdGuid);
+        var result = ShoppingCart.DeleteProductId(_thirdGuid);
 
         // Assert
         Assert.False(result.IsSuccess);
         Assert.Equal($"Cart item with Id: {_thirdGuid} was not found.", result.ErrorMessage);
-        Assert.Equivalent(expectedResult, cart.ProductIdsAndQuantities);
+        Assert.Equivalent(expectedResult, ShoppingCart.ProductIdsAndQuantities);
     }
 
     [Fact]
-    public void UpdateCart_ShouldAdjustQuantities_WhenProductsAreInTheCart()
+    public void UpdateCart_ShouldAdjustQuantities_WhenProductsAreInTheShoppingCart()
     {
         // Arrange
-        var cart = SetupCartWithProducts();
+        var ShoppingCart = SetupShoppingCartWithProducts();
 
         var request = new Dictionary<Guid, int>
         {
@@ -149,7 +149,7 @@ public class CartTests
         };
 
         // Act
-        var result = cart.UpdateCart(request);
+        var result = ShoppingCart.UpdateCart(request);
 
         // Assert
         Assert.True(result.IsSuccess);
@@ -158,10 +158,10 @@ public class CartTests
     }
 
     [Fact]
-    public void UpdateCart_ShouldAddProductIdAndQuantity_WhenProductIsNotInTheCart()
+    public void UpdateCart_ShouldAddProductIdAndQuantity_WhenProductIsNotInTheShoppingCart()
     {
         // Arrange
-        var cart = SetupCartWithProducts();
+        var ShoppingCart = SetupShoppingCartWithProducts();
 
         var request = new Dictionary<Guid, int>
         {
@@ -176,7 +176,7 @@ public class CartTests
         };
 
         // Act
-        var result = cart.UpdateCart(request);
+        var result = ShoppingCart.UpdateCart(request);
 
         // Assert
         Assert.True(result.IsSuccess);
@@ -187,7 +187,7 @@ public class CartTests
     public void UpdateCart_ShouldAddAbsentAndUpdateNonExisting_WhenRequestContainsBothTypes()
     {
         // Arrange
-        var cart = SetupCartWithProducts();
+        var ShoppingCart = SetupShoppingCartWithProducts();
 
         var request = new Dictionary<Guid, int>
         {
@@ -203,7 +203,7 @@ public class CartTests
         };
 
         // Act
-        var result = cart.UpdateCart(request);
+        var result = ShoppingCart.UpdateCart(request);
 
         // Assert
         Assert.True(result.IsSuccess);
@@ -214,7 +214,7 @@ public class CartTests
     public void UpdateCart_ShouldIgnoreProductIds_WhenRequestingInvalidQuantities()
     {
         // Arrange
-        var cart = SetupCartWithProducts();
+        var ShoppingCart = SetupShoppingCartWithProducts();
 
         var request = new Dictionary<Guid, int>
         {
@@ -229,16 +229,16 @@ public class CartTests
         };
 
         // Act
-        var result = cart.UpdateCart(request);
+        var result = ShoppingCart.UpdateCart(request);
 
         // Assert
         Assert.True(result.IsSuccess);
         Assert.Equivalent(expectedResult, result.Value.ProductIdsAndQuantities);
     }
 
-    private static Cart SetupCartWithProducts()
+    private static ShoppingCart SetupShoppingCartWithProducts()
     {
-        var cart = Cart.CreateCart().Value;
+        var cart = ShoppingCart.CreateCart().Value;
 
         var productIdsAndQuantities = new Dictionary<Guid, int>
         {
