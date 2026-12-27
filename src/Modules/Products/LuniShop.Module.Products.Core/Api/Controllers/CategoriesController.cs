@@ -1,7 +1,6 @@
 using FluentValidation;
 using LuniShop.Module.Products.Core.Application.Categories.Commands;
 using LuniShop.Module.Products.Core.Application.Categories.Queries;
-using LuniShop.Module.Products.Core.Application.Validators;
 using LuniShop.Shared.Abstractions.Mediator;
 using Microsoft.AspNetCore.Mvc;
 
