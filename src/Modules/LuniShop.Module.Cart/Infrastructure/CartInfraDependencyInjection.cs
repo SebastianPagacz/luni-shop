@@ -1,4 +1,7 @@
+using LuniShop.Module.Cart.Domain.Models;
 using LuniShop.Module.Cart.Infrastructure.context;
+using LuniShop.Module.Cart.Infrastructure.Repository;
+using LuniShop.Shared.Abstractions.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -16,6 +19,12 @@ public static class CartInfraDependencyInjection
         services.AddDbContext<CartDbContext>(options =>
             options.UseNpgsql(connectionString));
 
+        return services;
+    }
+
+    public static IServiceCollection AddRepository(this IServiceCollection services)
+    {
+        services.AddScoped<IRepository<ShoppingCart>, CartRepository>();
         return services;
     }
 }

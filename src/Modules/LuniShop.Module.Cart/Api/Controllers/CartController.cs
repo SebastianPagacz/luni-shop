@@ -57,8 +57,8 @@ namespace LuniShop.Module.Cart.Api.Controllers
         }
 
         [HttpDelete]
-        [Route("api/cart/product/{id}")]
-        public async Task<IActionResult> DeleteProduct(Guid cartId,[FromBody] IList<Guid> productIds, CancellationToken ct)
+        [Route("api/cart/product")]
+        public async Task<IActionResult> DeleteProduct([FromQuery] Guid cartId,[FromBody] IList<Guid> productIds, CancellationToken ct)
         {
             var request = new DeleteProductIdFromCartCommand(cartId, productIds);
             var result = await _mediator.SendAsync(request, ct);
