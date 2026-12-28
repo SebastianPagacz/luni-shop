@@ -31,14 +31,20 @@ public class Product
         var trimmedName = name.Trim();
 
         if(string.IsNullOrWhiteSpace(trimmedName) || trimmedName.Length > 256)
+        {
             return ResultFactory.Failure<Product>(_invalidNameMessage);
+        }
 
         if(stock < 0)
+        {
             return ResultFactory.Failure<Product>(_invalidStockMessage);
+        }
 
         var money = Money.CreatePln(price);
         if (!money.IsSuccess)
+        {
             return ResultFactory.Failure<Product>(money.ErrorMessage!);
+        }
 
         return ResultFactory.Success(new Product(trimmedName, money.Value, stock));
     }
@@ -47,7 +53,9 @@ public class Product
         var trimmedName = newName.Trim();
 
         if(string.IsNullOrWhiteSpace(trimmedName) || trimmedName.Length > 256)
+        {
             return ResultFactory.Failure<Product>(_invalidNameMessage);
+        }
 
         Name = trimmedName;
         Update();
@@ -57,7 +65,9 @@ public class Product
     {
         var newMoneyResult = Money.CreatePln(newPrice);
         if (!newMoneyResult.IsSuccess)
+        {
             return ResultFactory.Failure<Product>(newMoneyResult.ErrorMessage!);
+        }
 
         Price = newMoneyResult.Value;
         Update();
@@ -66,7 +76,9 @@ public class Product
     public Result<Product> SetStock(int newStock)
     {
         if(newStock < 0)
+        {
             return ResultFactory.Failure<Product>(_invalidStockMessage);
+        }
 
         Stock = newStock;
         return ResultFactory.Success(this);
@@ -74,7 +86,9 @@ public class Product
     public Result<Product> IncreaseStock(int toIncrease)
     {
         if (toIncrease <= 0)
+        {
             return ResultFactory.Failure<Product>("Can't increase by a non positive number.");
+        }
 
         Stock += toIncrease;
         return ResultFactory.Success(this);
@@ -82,9 +96,17 @@ public class Product
     public Result<Product> DecreaseStock(int toDecrease)
     {
         if (toDecrease <= 0)
+        {
             return ResultFactory.Failure<Product>("Can't decrease by a non positive number.");
+        }
+
+        if (Stock - toDecrease < 0)
+        {
+            return ResultFactory.Failure<Product>($"Not enough stock for {Name}");
+        }
 
         Stock -= toDecrease;
+
         return ResultFactory.Success(this);
     }
     public void AssignCategories(IList<Category> categories) // Potencjalne miejsce na refaktor jak na dole, na razie mi odpowiada taka konstrukcja. Na logike informacja przy dodawaniu nie jest az tak wazna jak przy odejmowaniu
@@ -92,7 +114,9 @@ public class Product
         foreach(Category category in categories)
         {
             if (!_categories.Any(x => x.Id == category.Id))
+            {
                 _categories.Add(category);
+            }
         }
 
         Update();
