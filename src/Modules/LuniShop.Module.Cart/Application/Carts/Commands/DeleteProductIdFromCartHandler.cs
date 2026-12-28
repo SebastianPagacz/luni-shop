@@ -16,11 +16,11 @@ public class DeleteProductIdFromCartHandler : ICommandHandler<DeleteProductIdFro
     {
         var existingCartResult = await _repository.GetByIdAsync(command.CartId, ct);
 
-        if (existingCartResult.IsSuccess && existingCartResult.Value.ProductIdsAndQuantities.Count > 0)
+        if (existingCartResult.IsSuccess && existingCartResult.Value.CartItems.Count > 0)
         {
-            foreach (var item in command.ProductIds)
+            foreach (var productId in command.ProductIds)
             {
-                existingCartResult.Value.DeleteProductId(item);
+                existingCartResult.Value.DeleteProductId(productId);
             }
 
             await _repository.CommitAsync(ct);

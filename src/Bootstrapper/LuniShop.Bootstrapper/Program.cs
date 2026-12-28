@@ -31,6 +31,7 @@ InfrastructureDependencyInjection.AddQueryServices(builder.Services);
 CartApplicationDependencyInjection.AddMediator(builder.Services);
 
 CartInfraDependencyInjection.AddDbContext(builder.Services, dbConnectionString);
+CartInfraDependencyInjection.AddRepository(builder.Services);
 
 SharedAbstractionsDependencyInjection.RegisterSharedAbstractions(builder.Services);
 

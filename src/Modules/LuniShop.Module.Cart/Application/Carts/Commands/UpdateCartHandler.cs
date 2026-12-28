@@ -16,14 +16,26 @@ public class UpdateCartHandler : ICommandHandler<UpdateCartCommand, Result<Shopp
     {
         var existingCartResult = await _repository.GetByIdAsync(command.Id, ct);
 
-        if (existingCartResult.IsSuccess && command.ProductIdsAndQuantities is not null)
+        if (existingCartResult.IsSuccess)
         {
-            existingCartResult.Value.UpdateCart(command.ProductIdsAndQuantities);
+            existingCartResult.Value.UpdateCart(command.CartItems);
             await _repository.CommitAsync(ct);
 
             return ResultFactory.Success(existingCartResult.Value);
         }
 
-        return ResultFactory.Failure<ShoppingCart>($"Cart with Id: {command.Id} was not found.");
+        var newCartResult = ShoppingCart.CreateCart();
+
+        if (newCartResult.IsSuccess)
+        {
+            newCartResult.Value.AddCartItems(command.CartItems);
+
+            _repository.Add(newCartResult.Value);
+            await _repository.CommitAsync(ct);
+
+            return ResultFactory.Success(newCartResult.Value);
+        }
+
+        return ResultFactory.Failure<ShoppingCart>($"Could not find cart with Id: {command.Id}.");
     }
 }

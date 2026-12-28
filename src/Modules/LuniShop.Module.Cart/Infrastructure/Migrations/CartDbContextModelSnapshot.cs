@@ -23,7 +23,7 @@ namespace LuniShop.Module.Cart.Infrastructure.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("LuniShop.Module.Cart.Domain.Models.Cart", b =>
+            modelBuilder.Entity("LuniShop.Module.Cart.Domain.Models.ShoppingCart", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -34,7 +34,31 @@ namespace LuniShop.Module.Cart.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Carts", "cart");
+                    b.ToTable("ShoppingCarts", "cart");
+                });
+
+            modelBuilder.Entity("LuniShop.Module.Cart.Domain.Models.ShoppingCart", b =>
+                {
+                    b.OwnsMany("LuniShop.Module.Cart.Domain.Primitives.ShoppingCartItem", "CartItems", b1 =>
+                        {
+                            b1.Property<Guid>("ShoppingCartId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<Guid>("ProductId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<int>("Quantitiy")
+                                .HasColumnType("integer");
+
+                            b1.HasKey("ShoppingCartId", "ProductId");
+
+                            b1.ToTable("ShoppingCartItems", "cart");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ShoppingCartId");
+                        });
+
+                    b.Navigation("CartItems");
                 });
 #pragma warning restore 612, 618
         }
