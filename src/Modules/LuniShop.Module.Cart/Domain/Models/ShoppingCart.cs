@@ -7,7 +7,7 @@ public class ShoppingCart
 {
     public Guid Id { get; init; }
     public IReadOnlyCollection<ShoppingCartItem> CartItems => _cartItems.AsReadOnly();
-    private List<ShoppingCartItem> _cartItems = new List<ShoppingCartItem>();
+    private readonly List<ShoppingCartItem> _cartItems = new List<ShoppingCartItem>();
     public bool IsDeleted { get; private set; }
     // To be added sessionId or userId this class is only a blueprint
 
@@ -33,7 +33,8 @@ public class ShoppingCart
 
                 if (existingItem is not null)
                 {
-                    existingItem.Quantitiy = item.Quantitiy;
+                    _cartItems.Remove(existingItem);
+                    _cartItems.Add(new ShoppingCartItem{ ProductId = existingItem.ProductId, Quantitiy = item.Quantitiy });
                 }
             }
         }

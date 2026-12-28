@@ -1,5 +1,5 @@
-using System;
 using LuniShop.Module.Cart.Domain.Models;
+using LuniShop.Module.Cart.Domain.Primitives;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -11,6 +11,12 @@ public class CartConfiguration : IEntityTypeConfiguration<ShoppingCart>
     {
         builder.HasKey(x => x.Id);
 
-        builder.OwnsOne(x => x.CartItems); // Na razie chyba nie musze tego inaczej konfiguroawac?
+        builder.OwnsMany(x => x.CartItems, item =>
+        {
+            item.ToTable("ShoppingCartItems");
+            item.WithOwner().HasForeignKey("ShoppingCartId");
+            item.HasKey("ShoppingCartId", nameof(ShoppingCartItem.ProductId));
+            item.Property(x => x.ProductId).ValueGeneratedNever();
+        });
     }
 }
