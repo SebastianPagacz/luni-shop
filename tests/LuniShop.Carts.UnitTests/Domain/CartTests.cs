@@ -8,6 +8,19 @@ public class ShoppingCartTests
     private static Guid _firstGuid = new Guid("4cecf1c2-c2b8-4ba6-b45e-2fe96ce6b7a7");
     private static Guid _secondGuid = new Guid("5b410a03-a80b-428f-9d9c-7734cd434c03");
     private static Guid _thirdGuid = new Guid("1234abab-a80b-428f-9d9c-7734cd434c03");
+    private static List<ShoppingCartItem> _defaultItemsExpectedResult = new List<ShoppingCartItem>
+        {
+            new ShoppingCartItem
+            {
+                ProductId = _firstGuid,
+                Quantitiy = 10
+            },
+            new ShoppingCartItem
+            {
+                ProductId = _secondGuid,
+                Quantitiy = 7
+            },
+        };
 
     [Fact]
     public void CreateShoppingCart_ShouldReturnSuccessfulResult()
@@ -172,27 +185,13 @@ public class ShoppingCartTests
         // Arrange
         var ShoppingCart = SetupShoppingCartWithProducts();
 
-        var expectedResult = new List<ShoppingCartItem>
-        {
-            new ShoppingCartItem
-            {
-                ProductId = _firstGuid,
-                Quantitiy = 10
-            },
-            new ShoppingCartItem
-            {
-                ProductId = _secondGuid,
-                Quantitiy = 7
-            }
-        };
-
         // Act
         var result = ShoppingCart.DeleteProductId(_thirdGuid);
 
         // Assert
         Assert.False(result.IsSuccess);
         Assert.Equal($"Cart item with Id: {_thirdGuid} was not found.", result.ErrorMessage);
-        Assert.Equivalent(expectedResult, ShoppingCart.CartItems);
+        Assert.Equivalent(_defaultItemsExpectedResult, ShoppingCart.CartItems);
     }
 
     [Fact]
@@ -267,7 +266,7 @@ public class ShoppingCartTests
     }
 
     [Fact]
-    public void UpdateCart_ShouldAddAbsentAndUpdateNonExisting_WhenRequestContainsBothTypes()
+    public void UpdateCart_ShouldAddAbsentAndUpdateNonExisting_WhenRequestContainsAbsentAndPresentItems()
     {
         // Arrange
         var ShoppingCart = SetupShoppingCartWithProducts();
@@ -333,26 +332,28 @@ public class ShoppingCartTests
             }
         };
 
-        var expectedResult = new List<ShoppingCartItem>
-        {
-            new ShoppingCartItem
-            {
-                ProductId = _firstGuid,
-                Quantitiy = 10
-            },
-            new ShoppingCartItem
-            {
-                ProductId = _secondGuid,
-                Quantitiy = 7
-            },
-        };
-
         // Act
         var result = ShoppingCart.UpdateCart(request);
 
         // Assert
         Assert.True(result.IsSuccess);
-        Assert.Equivalent(expectedResult, result.Value.CartItems);
+        Assert.Equivalent(_defaultItemsExpectedResult, result.Value.CartItems);
+    }
+
+    [Fact]
+    public void UpdateCart_ShouldIgnoreList_WhenProvidingEmptyList()
+    {
+        // Arrange
+        var shoppingCart = SetupShoppingCartWithProducts();
+
+        var emptyList = new List<ShoppingCartItem>();
+
+        // Act
+        var result = shoppingCart.UpdateCart(emptyList);
+
+        // Assert
+        Assert.True(result.IsSuccess);
+        Assert.Equivalent(_defaultItemsExpectedResult, result.Value.CartItems);
     }
 
     private static ShoppingCart SetupShoppingCartWithProducts()

@@ -1,24 +1,45 @@
 using LuniShop.Module.Cart.Domain.Models;
+using LuniShop.Module.Cart.Domain.Primitives;
 using LuniShop.Shared.Abstractions.Mediator.Commands;
 using LuniShop.Shared.Abstractions.Persistence;
 using LuniShop.Shared.Abstractions.Results;
+using Products.Contracts.Abstractions;
 
 namespace LuniShop.Module.Cart.Application.Carts.Commands;
 
 public class UpdateCartHandler : ICommandHandler<UpdateCartCommand, Result<ShoppingCart>>
 {
     private readonly IRepository<ShoppingCart> _repository;
-    public UpdateCartHandler(IRepository<ShoppingCart> repository)
+    private readonly IProductCatalog _productCatalog;
+    public UpdateCartHandler(IRepository<ShoppingCart> repository, IProductCatalog productCatalog)
     {
         _repository = repository;
+        _productCatalog = productCatalog;
     }
     public async Task<Result<ShoppingCart>> HandleAsync(UpdateCartCommand command, CancellationToken ct = default)
     {
         var existingCartResult = await _repository.GetByIdAsync(command.Id, ct);
+        IList<ShoppingCartItem> validatedShoppingCartItems = new List<ShoppingCartItem>();
+
+        if (command.CartItems.Count > 0)
+        {
+            var productDtos = await _productCatalog
+                .GetProductDtosByIdsAsync
+                    (command.CartItems
+                        .Select(x => x.ProductId)
+                        .ToList(),
+                    ct);
+
+            validatedShoppingCartItems = productDtos.Select(x => new ShoppingCartItem
+            {
+                ProductId = x.ProductId,
+                Quantitiy = x.Stock,
+            }).ToList();
+        }
 
         if (existingCartResult.IsSuccess)
         {
-            existingCartResult.Value.UpdateCart(command.CartItems);
+            existingCartResult.Value.UpdateCart(validatedShoppingCartItems);
             await _repository.CommitAsync(ct);
 
             return ResultFactory.Success(existingCartResult.Value);
@@ -28,7 +49,7 @@ public class UpdateCartHandler : ICommandHandler<UpdateCartCommand, Result<Shopp
 
         if (newCartResult.IsSuccess)
         {
-            newCartResult.Value.AddCartItems(command.CartItems);
+            newCartResult.Value.AddCartItems(validatedShoppingCartItems);
 
             _repository.Add(newCartResult.Value);
             await _repository.CommitAsync(ct);

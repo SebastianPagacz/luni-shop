@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\Shared\LuniShop.Shared.Abstractions\LuniShop.Shared.Abstractions.csproj" />
+    <ProjectReference Include="..\..\Shared\LuniShop.Products.Contracts\LuniShop.Products.Contracts.csproj" />
   </ItemGroup>
 
   <ItemGroup>
