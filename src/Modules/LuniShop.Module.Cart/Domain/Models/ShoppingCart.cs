@@ -27,14 +27,14 @@ public class ShoppingCart
         foreach(var item in cartItems)
         {
             var addResult = AddAbsentCartItems(item);
-            if (addResult is false && item.Quantitiy > 0)
+            if (addResult is false && item.Quantity > 0)
             {
                 var existingItem = _cartItems.FirstOrDefault(x => x.ProductId == item.ProductId);
 
                 if (existingItem is not null)
                 {
                     _cartItems.Remove(existingItem);
-                    _cartItems.Add(new ShoppingCartItem{ ProductId = existingItem.ProductId, Quantitiy = item.Quantitiy });
+                    _cartItems.Add(new ShoppingCartItem{ ProductId = existingItem.ProductId, Quantity = item.Quantity });
                 }
             }
         }
@@ -56,7 +56,7 @@ public class ShoppingCart
 
     private bool AddAbsentCartItems(ShoppingCartItem cartItem)
     {
-        if (!_cartItems.Any(x => x.ProductId.Equals(cartItem.ProductId)) && cartItem.Quantitiy > 0)
+        if (!_cartItems.Any(x => x.ProductId.Equals(cartItem.ProductId)) && cartItem.Quantity > 0)
         {
             _cartItems.Add(cartItem);
             return true;

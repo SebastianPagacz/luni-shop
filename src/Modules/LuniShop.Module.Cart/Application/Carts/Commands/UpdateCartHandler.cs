@@ -30,11 +30,21 @@ public class UpdateCartHandler : ICommandHandler<UpdateCartCommand, Result<Shopp
                         .ToList(),
                     ct);
 
-            validatedShoppingCartItems = productDtos.Select(x => new ShoppingCartItem
+            var shoppingCartItems = productDtos.Select(x => new ShoppingCartItem
             {
                 ProductId = x.ProductId,
-                Quantitiy = x.Stock,
+                Quantity = x.Stock,
             }).ToList();
+
+            validatedShoppingCartItems = shoppingCartItems
+                .Where(x => x.Quantity >= command.CartItems.SingleOrDefault(y => y.ProductId == x.ProductId)!.Quantity)
+                .Select(x =>
+                new ShoppingCartItem
+                {
+                    ProductId = x.ProductId,
+                    Quantity = command.CartItems.FirstOrDefault(y => y.ProductId == x.ProductId)!.Quantity,
+                })
+                .ToList(); // To musi informowac jezeli jakis produkt nie zotal dodany + moge to wydzielic do funkcji
         }
 
         if (existingCartResult.IsSuccess)
