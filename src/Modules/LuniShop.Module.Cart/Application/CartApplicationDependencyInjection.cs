@@ -1,4 +1,4 @@
-using System;
+using FluentValidation;
 using LuniShop.Module.Cart.Application.Carts.Commands;
 using LuniShop.Shared.Abstractions.Mediator.Commands;
 using LuniShop.Shared.Abstractions.Mediator.Queries;
@@ -25,6 +25,13 @@ public static class CartApplicationDependencyInjection
                     .AsImplementedInterfaces()
                     .WithScopedLifetime());
 
+        return services;
+    }
+
+    public static IServiceCollection AddValidators(this IServiceCollection services)
+    {
+        services.AddValidatorsFromAssembly(typeof(CartApplicationDependencyInjection).Assembly);
+        
         return services;
     }
 }

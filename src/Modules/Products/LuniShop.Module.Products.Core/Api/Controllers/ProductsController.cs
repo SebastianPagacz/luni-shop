@@ -4,7 +4,6 @@ using LuniShop.Shared.Abstractions.Mediator;
 using LuniShop.Module.Products.Core.Application.Products.Queries;
 using LuniShop.Module.Products.Core.Api.Requests;
 using FluentValidation;
-using LuniShop.Module.Products.Core.Application.Validators;
 
 namespace LuniShop.Module.Products.Core.Api.Controllers
 {
@@ -32,14 +31,18 @@ namespace LuniShop.Module.Products.Core.Api.Controllers
             var validationResult = await _createProductValidator.ValidateAsync(request, ct);
 
             if (!validationResult.IsValid)
+            {
                 return BadRequest(validationResult
                     .Errors
                     .ToDictionary(x => x.PropertyName, x => x.ErrorMessage));
+            }
 
             var result = await _mediator.SendAsync(request, ct);
 
             if (result.IsSuccess)
+            {
                 return CreatedAtAction(nameof(GetById), new { id = result.Value.Id }, result.Value);
+            }
 
             return BadRequest(new {result.ErrorMessage});
         }
@@ -50,7 +53,9 @@ namespace LuniShop.Module.Products.Core.Api.Controllers
             var result = await _mediator.SendAsync(new GetProductByIdQuery(id), ct);
 
             if (result.IsSuccess)
+            {
                 return Ok(result.Value);
+            }
 
             return NotFound(new {result.ErrorMessage});
         }
@@ -67,15 +72,19 @@ namespace LuniShop.Module.Products.Core.Api.Controllers
             var command = new PatchProductCommand(id, request.Name, request.Price, request.Stock, request.CategoryIds);
             var validationResult = await _patchProductValidator.ValidateAsync(command, ct);
 
-            if(!validationResult.IsValid)
+            if (!validationResult.IsValid)
+            {
                 return BadRequest(validationResult
                     .Errors
                     .ToDictionary(x => x.PropertyName, x => x.ErrorMessage));
+            }
 
             var result = await _mediator.SendAsync(command, ct);
 
             if (result.IsSuccess)
+            {
                 return Ok(result.Value);
+            }
 
             return BadRequest(new {result.ErrorMessage});
         }

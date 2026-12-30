@@ -1,9 +1,9 @@
+using FluentValidation;
 using LuniShop.Module.Cart.Application.Carts.Commands;
 using LuniShop.Module.Cart.Application.Carts.Queries;
+using LuniShop.Module.Cart.Application.Validators;
 using LuniShop.Shared.Abstractions.Mediator;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.ActionConstraints;
 
 namespace LuniShop.Module.Cart.Api.Controllers
 {
@@ -12,13 +12,29 @@ namespace LuniShop.Module.Cart.Api.Controllers
     public class CartController : ControllerBase
     {
         private readonly IMediatorDispatcher _mediator;
-        public CartController(IMediatorDispatcher mediator)
+        private readonly IValidator<CreateCartCommand> _createCartValidator;
+        private readonly IValidator<UpdateCartCommand> _updateCartValidator;
+        public CartController(
+            IMediatorDispatcher mediator,
+            IValidator<CreateCartCommand> createCartValidator,
+            IValidator<UpdateCartCommand> updateCartValidator)
         {
+            _createCartValidator = createCartValidator;
+            _updateCartValidator = updateCartValidator;
             _mediator = mediator;
         }
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] CreateCartCommand request, CancellationToken ct)
         {
+            var validationResult = await _createCartValidator.ValidateAsync(request, ct);
+
+            if (!validationResult.IsValid)
+            {
+                return BadRequest(validationResult
+                    .Errors
+                    .ToDictionary(x => x.PropertyName, x => x.ErrorMessage));
+            }
+
             var result = await _mediator.SendAsync(request, ct);
 
             if (result.IsSuccess)
@@ -46,6 +62,15 @@ namespace LuniShop.Module.Cart.Api.Controllers
         [HttpPut]
         public async Task<IActionResult> Update([FromBody] UpdateCartCommand request, CancellationToken ct)
         {
+            var validationResult = await _updateCartValidator.ValidateAsync(request, ct);
+
+            if (!validationResult.IsValid)
+            {
+                return BadRequest(validationResult
+                    .Errors
+                    .ToDictionary(x => x.PropertyName, x => x.ErrorMessage));
+            }
+
             var result = await _mediator.SendAsync(request, ct);
 
             if (result.IsSuccess)
