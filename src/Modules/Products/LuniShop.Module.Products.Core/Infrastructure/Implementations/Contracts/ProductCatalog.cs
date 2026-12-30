@@ -24,4 +24,25 @@ public class ProductCatalog : IProductCatalog
             })
             .ToListAsync(ct);
     }
+
+    public async Task<IReadOnlyCollection<ProductDto>> GetProductDtosByProductDtosAsync(IList<ProductDto> requestedProducts, CancellationToken ct = default)
+    {
+        var productIds = requestedProducts.Select(x => x.ProductId);
+
+        var productDtos = await _context.Products // posprzatac nazwy
+        .Where(x => productIds.Contains(x.Id))
+        .Select(x => new ProductDto
+        {
+            ProductId = x.Id,
+            Stock = x.Stock,
+        })
+        .ToListAsync(ct);
+
+        return productDtos.Where(x => x.Stock >= requestedProducts.SingleOrDefault(y => y.ProductId == x.ProductId)!.Stock)
+        .Select(x => new ProductDto
+        {
+            ProductId = x.ProductId,
+            Stock = requestedProducts.FirstOrDefault(y => y.ProductId == x.ProductId)!.Stock,
+        }).ToList();
+    }
 }

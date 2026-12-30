@@ -4,6 +4,7 @@ using LuniShop.Shared.Abstractions.Mediator.Commands;
 using LuniShop.Shared.Abstractions.Persistence;
 using LuniShop.Shared.Abstractions.Results;
 using Products.Contracts.Abstractions;
+using Products.Contracts.Models;
 
 namespace LuniShop.Module.Cart.Application.Carts.Commands;
 
@@ -19,32 +20,17 @@ public class UpdateCartHandler : ICommandHandler<UpdateCartCommand, Result<Shopp
     public async Task<Result<ShoppingCart>> HandleAsync(UpdateCartCommand command, CancellationToken ct = default)
     {
         var existingCartResult = await _repository.GetByIdAsync(command.Id, ct);
-        IList<ShoppingCartItem> validatedShoppingCartItems = new List<ShoppingCartItem>();
+        IList<ShoppingCartItem> validatedShoppingCartItems = new List<ShoppingCartItem>(); // potworny syf, musze przemyslec kiedys refactor tego
 
-        if (command.CartItems.Count > 0)
+        if (command.ProductDtos.Count > 0)
         {
-            var productDtos = await _productCatalog
-                .GetProductDtosByIdsAsync
-                    (command.CartItems
-                        .Select(x => x.ProductId)
-                        .ToList(),
-                    ct);
+            var productDtos = await _productCatalog.GetProductDtosByProductDtosAsync(command.ProductDtos, ct);
 
-            var shoppingCartItems = productDtos.Select(x => new ShoppingCartItem
+            validatedShoppingCartItems = productDtos.Select(x => new ShoppingCartItem
             {
                 ProductId = x.ProductId,
                 Quantity = x.Stock,
             }).ToList();
-
-            validatedShoppingCartItems = shoppingCartItems
-                .Where(x => x.Quantity >= command.CartItems.SingleOrDefault(y => y.ProductId == x.ProductId)!.Quantity)
-                .Select(x =>
-                new ShoppingCartItem
-                {
-                    ProductId = x.ProductId,
-                    Quantity = command.CartItems.FirstOrDefault(y => y.ProductId == x.ProductId)!.Quantity,
-                })
-                .ToList(); // To musi informowac jezeli jakis produkt nie zotal dodany + moge to wydzielic do funkcji
         }
 
         if (existingCartResult.IsSuccess)

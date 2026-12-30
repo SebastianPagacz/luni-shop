@@ -13,12 +13,12 @@ public class ShoppingCartTests
             new ShoppingCartItem
             {
                 ProductId = _firstGuid,
-                Quantitiy = 10
+                Quantity = 10
             },
             new ShoppingCartItem
             {
                 ProductId = _secondGuid,
-                Quantitiy = 7
+                Quantity = 7
             },
         };
 
@@ -41,7 +41,7 @@ public class ShoppingCartTests
             {new ShoppingCartItem
             {
                 ProductId = _firstGuid,
-                Quantitiy = 0
+                Quantity = 0
             }},
         },
 
@@ -50,12 +50,12 @@ public class ShoppingCartTests
             new ShoppingCartItem
             {
                 ProductId = _firstGuid,
-                Quantitiy = -1
+                Quantity = -1
             },
             new ShoppingCartItem
             {
                 ProductId = _secondGuid,
-                Quantitiy = -7
+                Quantity = -7
             }
         },
 
@@ -87,12 +87,12 @@ public class ShoppingCartTests
             new ShoppingCartItem
             {
                 ProductId = _firstGuid,
-                Quantitiy = 10
+                Quantity = 10
             },
             new ShoppingCartItem
             {
                 ProductId = _secondGuid,
-                Quantitiy = 7
+                Quantity = 7
             }
         };
 
@@ -114,7 +114,7 @@ public class ShoppingCartTests
             new ShoppingCartItem
             {
                 ProductId = _firstGuid,
-                Quantitiy = 10
+                Quantity = 10
             }
         };
 
@@ -123,12 +123,12 @@ public class ShoppingCartTests
             new ShoppingCartItem
             {
                 ProductId = _firstGuid,
-                Quantitiy = 7
+                Quantity = 7
             },
             new ShoppingCartItem
             {
                 ProductId = _secondGuid,
-                Quantitiy = 1
+                Quantity = 1
             }
         };
 
@@ -137,12 +137,12 @@ public class ShoppingCartTests
             new ShoppingCartItem
             {
                 ProductId = _firstGuid,
-                Quantitiy = 10
+                Quantity = 10
             },
             new ShoppingCartItem
             {
                 ProductId = _secondGuid,
-                Quantitiy = 1
+                Quantity = 1
             }
         };
 
@@ -169,7 +169,7 @@ public class ShoppingCartTests
             new ShoppingCartItem
             {
                 ProductId = _secondGuid,
-                Quantitiy = 7
+                Quantity = 7
             }
         },
         cart.CartItems);
@@ -205,12 +205,12 @@ public class ShoppingCartTests
             new ShoppingCartItem
             {
                 ProductId = _firstGuid,
-                Quantitiy = 8
+                Quantity = 8
             },
             new ShoppingCartItem
             {
                 ProductId = _secondGuid,
-                Quantitiy = 9
+                Quantity = 9
             }
         };
 
@@ -219,8 +219,8 @@ public class ShoppingCartTests
 
         // Assert
         Assert.True(result.IsSuccess);
-        Assert.Equal(8, result.Value.CartItems.FirstOrDefault(x => x.ProductId == _firstGuid)!.Quantitiy);
-        Assert.Equal(9, result.Value.CartItems.FirstOrDefault(x => x.ProductId == _secondGuid)!.Quantitiy);
+        Assert.Equal(8, result.Value.CartItems.FirstOrDefault(x => x.ProductId == _firstGuid)!.Quantity);
+        Assert.Equal(9, result.Value.CartItems.FirstOrDefault(x => x.ProductId == _secondGuid)!.Quantity);
     }
 
     [Fact]
@@ -234,7 +234,7 @@ public class ShoppingCartTests
             new ShoppingCartItem
             {
                 ProductId = _thirdGuid,
-                Quantitiy = 1
+                Quantity = 1
             },
         };
 
@@ -243,17 +243,17 @@ public class ShoppingCartTests
             new ShoppingCartItem
             {
                 ProductId = _firstGuid,
-                Quantitiy = 10
+                Quantity = 10
             },
             new ShoppingCartItem
             {
                 ProductId = _secondGuid,
-                Quantitiy = 7
+                Quantity = 7
             },
             new ShoppingCartItem
             {
                 ProductId = _thirdGuid,
-                Quantitiy = 1
+                Quantity = 1
             },
         };
 
@@ -276,12 +276,12 @@ public class ShoppingCartTests
             new ShoppingCartItem
             {
                 ProductId = _secondGuid,
-                Quantitiy = 1
+                Quantity = 1
             },
             new ShoppingCartItem
             {
                 ProductId = _thirdGuid,
-                Quantitiy = 1
+                Quantity = 1
             }
         };
 
@@ -290,17 +290,17 @@ public class ShoppingCartTests
             new ShoppingCartItem
             {
                 ProductId = _firstGuid,
-                Quantitiy = 10
+                Quantity = 10
             },
             new ShoppingCartItem
             {
                 ProductId = _secondGuid,
-                Quantitiy = 1
+                Quantity = 1
             },
             new ShoppingCartItem
             {
                 ProductId = _thirdGuid,
-                Quantitiy = 1
+                Quantity = 1
             }
         };
 
@@ -323,12 +323,12 @@ public class ShoppingCartTests
             new ShoppingCartItem
             {
                 ProductId = _secondGuid,
-                Quantitiy = 0
+                Quantity = 0
             },
             new ShoppingCartItem
             {
                 ProductId = _thirdGuid,
-                Quantitiy = -1
+                Quantity = -1
             }
         };
 
@@ -365,12 +365,12 @@ public class ShoppingCartTests
             new ShoppingCartItem
             {
                 ProductId = _firstGuid,
-                Quantitiy = 10
+                Quantity = 10
             },
             new ShoppingCartItem
             {
                 ProductId = _secondGuid,
-                Quantitiy = 7
+                Quantity = 7
             },
         };
 

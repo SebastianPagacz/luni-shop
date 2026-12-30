@@ -4,6 +4,7 @@ using LuniShop.Shared.Abstractions.Mediator.Commands;
 using LuniShop.Shared.Abstractions.Persistence;
 using LuniShop.Shared.Abstractions.Results;
 using Products.Contracts.Abstractions;
+using Products.Contracts.Models;
 
 namespace LuniShop.Module.Cart.Application.Carts.Commands;
 
@@ -23,24 +24,15 @@ public class CreateCartHandler : ICommandHandler<CreateCartCommand, Result<Shopp
         // Oczekiwany refactor.
         var newCartResult = ShoppingCart.CreateCart();
 
-        if (newCartResult.IsSuccess && command.CartItems is not null)
+        if (newCartResult.IsSuccess && command.ProductDtos is not null)
         {
-            var readonlyProducts = await _productCatalog.GetProductDtosByIdsAsync(command.CartItems.Select(x => x.ProductId).ToList(), ct);
-            var shoppingCartItems = readonlyProducts.Select(x => new ShoppingCartItem
+            var productDtos = await _productCatalog.GetProductDtosByProductDtosAsync(command.ProductDtos, ct);
+
+            var validatedShoppingCartItems = productDtos.Select(x => new ShoppingCartItem
             {
                 ProductId = x.ProductId,
-                Quantity = x.Stock, // To juz moze isc w requescie i z bazy moge wyciagac tylko jezeli stock sie zgadza
+                Quantity = x.Stock,
             }).ToList();
-
-            var validatedShoppingCartItems = shoppingCartItems
-                .Where(x => x.Quantity >= command.CartItems.SingleOrDefault(y => y.ProductId == x.ProductId)!.Quantity)
-                .Select(x =>
-                new ShoppingCartItem
-                {
-                    ProductId = x.ProductId,
-                    Quantity = command.CartItems.FirstOrDefault(y => y.ProductId == x.ProductId)!.Quantity,
-                })
-                .ToList(); // To musi informowac jezeli jakis produkt nie zotal dodany + moge to wydzielic do funkcji
 
             newCartResult.Value.AddCartItems(validatedShoppingCartItems);
         }
