@@ -1,6 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
     <ProjectReference Include="../../../Shared/LuniShop.Shared.Abstractions/LuniShop.Shared.Abstractions.csproj" />
+    <ProjectReference Include="..\..\..\Shared\LuniShop.Products.Contracts\LuniShop.Products.Contracts.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />

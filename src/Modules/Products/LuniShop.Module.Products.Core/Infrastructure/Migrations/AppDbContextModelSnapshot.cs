@@ -17,6 +17,7 @@ namespace LuniShop.Module.Products.Core.Infrastructure.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
+                .HasDefaultSchema("product")
                 .HasAnnotation("ProductVersion", "10.0.15")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
@@ -34,7 +35,7 @@ namespace LuniShop.Module.Products.Core.Infrastructure.Migrations
 
                     b.HasIndex("ProductId");
 
-                    b.ToTable("CategoryProduct");
+                    b.ToTable("CategoryProduct", "product");
                 });
 
             modelBuilder.Entity("LuniShop.Module.Products.Core.Domain.Models.Category", b =>
@@ -50,7 +51,7 @@ namespace LuniShop.Module.Products.Core.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Categories");
+                    b.ToTable("Categories", "product");
                 });
 
             modelBuilder.Entity("LuniShop.Module.Products.Core.Domain.Models.Product", b =>
@@ -75,7 +76,7 @@ namespace LuniShop.Module.Products.Core.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Products");
+                    b.ToTable("Products", "product");
                 });
 
             modelBuilder.Entity("CategoryProduct", b =>
@@ -111,7 +112,7 @@ namespace LuniShop.Module.Products.Core.Infrastructure.Migrations
 
                             b1.HasKey("ProductId");
 
-                            b1.ToTable("Products");
+                            b1.ToTable("Products", "product");
 
                             b1.WithOwner()
                                 .HasForeignKey("ProductId");

@@ -5,6 +5,7 @@
   </Folder>
   <Folder Name="/src/Modules/">
     <Project Path="src/Modules/LuniShop.Module.Cart/LuniShop.Module.Cart.csproj" />
+    <Project Path="src/Shared/LuniShop.Products.Contracts/LuniShop.Products.Contracts.csproj" />
   </Folder>
   <Folder Name="/src/Modules/Products/">
     <Project Path="src/Modules/Products/LuniShop.Module.Products.Core/LuniShop.Module.Products.Core.csproj" />

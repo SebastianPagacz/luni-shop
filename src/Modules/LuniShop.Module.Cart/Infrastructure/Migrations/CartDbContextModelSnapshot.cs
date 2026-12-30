@@ -47,7 +47,7 @@ namespace LuniShop.Module.Cart.Infrastructure.Migrations
                             b1.Property<Guid>("ProductId")
                                 .HasColumnType("uuid");
 
-                            b1.Property<int>("Quantitiy")
+                            b1.Property<int>("Quantity")
                                 .HasColumnType("integer");
 
                             b1.HasKey("ShoppingCartId", "ProductId");

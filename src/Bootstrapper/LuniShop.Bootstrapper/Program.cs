@@ -27,6 +27,7 @@ ApplicationDependencyInjection.AddFluentValidation(builder.Services);
 InfrastructureDependencyInjection.AddDbContext(builder.Services, dbConnectionString);
 InfrastructureDependencyInjection.AddRepositories(builder.Services);
 InfrastructureDependencyInjection.AddQueryServices(builder.Services);
+InfrastructureDependencyInjection.AddContracts(builder.Services);
 
 CartApplicationDependencyInjection.AddMediator(builder.Services);
 
